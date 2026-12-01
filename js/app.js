@@ -4,6 +4,8 @@ import { PRACTICE, itemsForUnit } from "./bank.js";
 import { ELITE_PROBLEMS } from "./elite.js";
 import { faceHtml, partFaceHtml, diagramHtml } from "./render.js";
 import { mark, isBlank } from "./mark.js";
+import { teachHtml } from "./terms.js";
+import { downloadUnitExport } from "./export-unit.js";
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -113,7 +115,6 @@ function chrome() {
         </select>
       </label>
     </div>
-    <p class="lede">A teaching and practice book for the 2017 Hong Kong primary mathematics curriculum. Work the question first. The official answer and the Cantonese–English interview appear together after you submit.</p>
   </header>
   <div class="shell">
     <nav class="tabs" aria-label="Sections">
@@ -135,15 +136,18 @@ function chrome() {
 function toolsHtml() {
   const teacher = state.role === "teacher";
   return `<section class="tools no-print">
+    <button type="button" data-export="student">Export notes and worksheet</button>
     ${teacher ? `<span class="chip">Teacher tools on</span>
       <button type="button" data-reveal>${state.revealAll ? "Hide official answers" : "Reveal all on this screen"}</button>
       <button type="button" class="ghost" data-role="student">Return to student view</button>
       <label>Photo key <input data-key type="password" autocomplete="off" placeholder="Not saved unless you ask"/></label>
       <button type="button" class="ghost" data-save-key>Save key on this browser</button>
-      <button type="button" class="ghost" data-clear-key>Forget key</button>`
+      <button type="button" class="ghost" data-clear-key>Forget key</button>
+      <button type="button" class="ghost" data-export="key">Export answer key</button>`
       : `<button type="button" data-role="teacher">Teacher tools</button>`}
     <button type="button" class="ghost" data-clear-attempts>Clear saved attempts</button>
   </section>
+  <p class="meta no-print" data-export-note></p>
   ${teacher ? `<p class="warn">The photo key is for the teacher’s device only. Do not show it to students, and do not put it in a shared link. Typed answers and the lessons work with no key. Reveal-all is a teacher override, not a student peek.</p>` : ""}`;
 }
 
@@ -171,7 +175,7 @@ function matrixHtml() {
   const grades = [1, 2, 3, 4, 5, 6];
   const rows = TOPIC_FAMILIES.filter((family) => state.strand === "ALL" || family.strand === state.strand).map((family) => {
     const cells = grades.map((grade) => matrixCell(family, grade)).join("");
-    const open = state.openFamilies[family.id] ? `<tr><td colspan="7"><p>${escapeHtml(family.logic)}</p></td></tr>` : "";
+    const open = state.openFamilies[family.id] ? `<tr><td colspan="7"><p>${teachHtml(family.logic)}</p></td></tr>` : "";
     return `<tr><th><button type="button" class="ghost" data-family="${family.id}">${escapeHtml(family.en)}<span class="zh"><br>${escapeHtml(family.zh)}</span></button></th>${cells}</tr>${open}`;
   }).join("");
   return `<div class="matrix"><table>
@@ -202,7 +206,7 @@ function unitListHtml() {
     const color = STRAND_META[unit.strand].token;
     return `<article class="unit" style="border-left-color:${color}">
       <p class="kicker">${unit.id} · ${escapeHtml(unit.strand)}<span class="zh"> ${escapeHtml(STRAND_META[unit.strand].zh)}</span> · ${escapeHtml(edbText(unit))}</p>
-      <h2>${escapeHtml(unit.en)}<span class="zh"> · ${escapeHtml(unit.zh)}</span></h2>
+      <h2>${teachHtml(unit.en)}<span class="zh"> · ${teachHtml(unit.zh)}</span></h2>
       <p><a href="#unit/${unit.id}">Open the lesson and the practice</a></p>
     </article>`;
   }).join("");
@@ -220,8 +224,9 @@ function unitHtml(id) {
   return `<article class="unit" style="border-left-color:${color}">
     <p><a href="#units">All units</a></p>
     <p class="kicker">${unit.id} · ${escapeHtml(unit.strand)}<span class="zh"> / ${escapeHtml(STRAND_META[unit.strand].zh)}</span> · EDB ${escapeHtml(edbText(unit))}</p>
-    <h2>${escapeHtml(unit.en)}</h2>
-    <p class="zh">${escapeHtml(unit.zh)}</p>
+    <h2>${teachHtml(unit.en)}</h2>
+    <p class="zh">${teachHtml(unit.zh)}</p>
+    <p class="no-print"><button type="button" data-export="student">Export notes and worksheet</button></p>
     <div class="chips">${(unit.terms || []).map((term) => `<span class="chip">${termChip(term)}</span>`).join("")}</div>
     ${lessonHtml(unit)}
     ${state.role === "teacher" ? teacherUnitHtml(unit) : ""}
@@ -235,24 +240,25 @@ function lessonHtml(unit) {
   const t = unit.teach;
   return `<section class="lesson">
     <h3>Lesson<span class="zh"> 講解</span></h3>
-    <p>${escapeHtml(t.ideaEn)}</p>
-    <p class="zh">${escapeHtml(t.ideaZh)}</p>
-    <ol>${t.stepsEn.map((step, i) => `<li><span>${escapeHtml(step)}</span><span class="zh"><br>${escapeHtml(t.stepsZh[i] || "")}</span></li>`).join("")}</ol>
-    <p><strong>Worked example<span class="zh"> 例子</span>.</strong> ${escapeHtml(t.exampleEn)}</p>
-    <p class="zh">${escapeHtml(t.exampleZh)}</p>
-    <p><strong>Boundary<span class="zh"> 界線</span>.</strong> ${escapeHtml(t.limitEn)}</p>
-    <p class="zh">${escapeHtml(t.limitZh)}</p>
+    <p class="meta">Underlined words are terms to remember. Each colour is one strand, and the same kind of term keeps the same colour in every unit.</p>
+    <p class="meta zh">有底線嘅詞係要記住嘅數學用語。同一種用語喺每個單元都用同一種顏色。</p>
+    <p>${teachHtml(t.ideaEn)}</p>
+    <p class="zh">${teachHtml(t.ideaZh)}</p>
+    <ol>${t.stepsEn.map((step, i) => `<li><span>${teachHtml(step)}</span><span class="zh"><br>${teachHtml(t.stepsZh[i] || "")}</span></li>`).join("")}</ol>
+    <p><strong>Worked example<span class="zh"> 例子</span>.</strong> ${teachHtml(t.exampleEn)}</p>
+    <p class="zh">${teachHtml(t.exampleZh)}</p>
+    <p><strong>Boundary<span class="zh"> 界線</span>.</strong> ${teachHtml(t.limitEn)}</p>
+    <p class="zh">${teachHtml(t.limitZh)}</p>
   </section>`;
 }
 
 function teacherUnitHtml(unit) {
-  const traps = (unit.traps || []).map((trap) => `<li>${escapeHtml(trap)}</li>`).join("");
   return `<section class="teacher-only">
     <h3>Teacher notes</h3>
-    <p>${escapeHtml(unit.editionNote)}</p>
+    <p>${teachHtml(unit.editionNote)}</p>
     <p>Planning book ${escapeHtml(unit.book)}. CPA: ${escapeHtml([].concat(unit.cpa).join(", "))}.</p>
-    ${unit.teacherNote ? `<p>${escapeHtml(unit.teacherNote)}</p>` : ""}
-    <ul>${traps}</ul>
+    ${unit.teacherNote ? `<p>${teachHtml(unit.teacherNote)}</p>` : ""}
+    <ul>${(unit.traps || []).map((trap) => `<li>${teachHtml(trap)}</li>`).join("")}</ul>
   </section>`;
 }
 
@@ -280,7 +286,7 @@ function eliteCard(problem) {
     <p class="zh">${escapeHtml(problem.prompt_zh)}</p>
     ${diagramHtml(problem)}
     ${problem.parts.map((part) => partFaceHtml(problem, part, { revealed: revealed(`${problem.id}#${part.id}`), attempt: state.attempts[`${problem.id}#${part.id}`] })).join("")}
-    ${showHeuristic ? `<p class="meta">Heuristic: ${escapeHtml(problem.heuristic)}</p>` : ""}
+    ${showHeuristic ? `<p class="meta">Heuristic: ${teachHtml(problem.heuristic)}</p>` : ""}
   </article>`;
 }
 
@@ -292,10 +298,10 @@ function dictionaryHtml() {
     return matchSearch(`${entry.en} ${entry.zh} ${entry.def} ${entry.def_zh}`);
   }).map((entry) => `<article class="dict">
     <p class="kicker">${escapeHtml(entry.strand)} · P.${entry.grades.join(", P.")}</p>
-    <h3>${escapeHtml(entry.en)}</h3>
-    <p class="zh">${escapeHtml(entry.zh)}</p>
-    <p>${escapeHtml(entry.def)}</p>
-    <p class="zh">${escapeHtml(entry.def_zh)}</p>
+    <h3>${teachHtml(entry.en)}</h3>
+    <p class="zh">${teachHtml(entry.zh)}</p>
+    <p>${teachHtml(entry.def)}</p>
+    <p class="zh">${teachHtml(entry.def_zh)}</p>
   </article>`).join("");
   return `<div class="grid">${cards}</div>`;
 }
@@ -335,6 +341,11 @@ function onClick(event) {
   if (event.target.closest("[data-reveal]")) {
     state.revealAll = !state.revealAll;
     draw();
+    return;
+  }
+  const exp = event.target.closest("[data-export]");
+  if (exp) {
+    void runExport(exp.dataset.export);
     return;
   }
   if (event.target.closest("[data-clear-attempts]")) {
@@ -517,9 +528,36 @@ function termChip(term) {
   const parts = String(term).split(/(\([^)]*[\u4e00-\u9fff][^)]*\)|[\u4e00-\u9fff]+)/);
   return parts.map((part) => {
     if (!part) return "";
-    if (/[\u4e00-\u9fff]/.test(part)) return `<span class="zh">${escapeHtml(part)}</span>`;
-    return escapeHtml(part);
+    const html = teachHtml(part);
+    if (/[\u4e00-\u9fff]/.test(part)) return `<span class="zh">${html}</span>`;
+    return html;
   }).join("");
+}
+function setExportNote(message) {
+  document.querySelectorAll("[data-export-note]").forEach((node) => { node.textContent = message; });
+}
+async function runExport(mode) {
+  const unit = UNITS.find((item) => item.id === state.focusUnit);
+  if (!unit) {
+    setExportNote("Open a unit first. The file is that unit’s notes and a black-and-white worksheet.");
+    return;
+  }
+  const buttons = [...document.querySelectorAll("[data-export]")];
+  buttons.forEach((button) => { button.disabled = true; });
+  setExportNote(mode === "key" ? "Preparing the answer key…" : "Preparing the Word file…");
+  try {
+    const result = await downloadUnitExport(unit, itemsForUnit(unit.id), {
+      bilingual: state.lang !== "en",
+      mode: mode === "key" ? "key" : "student",
+    });
+    setExportNote(mode === "key"
+      ? `Downloaded the teacher answer key ${result.filename}.`
+      : `Downloaded ${result.filename}. Notes come first. The worksheet is black and white and has no answers.`);
+  } catch {
+    setExportNote("The Word file could not be prepared. The lesson on this page is unchanged.");
+  } finally {
+    buttons.forEach((button) => { button.disabled = false; });
+  }
 }
 function escapeHtml(value) {
   return String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
