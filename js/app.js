@@ -6,6 +6,7 @@ import { faceHtml, partFaceHtml, diagramHtml } from "./render.js";
 import { mark, isBlank } from "./mark.js";
 import { teachHtml } from "./terms.js";
 import { downloadUnitExport } from "./export-unit.js";
+import { lessonDiagram } from "./lesson-diagrams.js";
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -247,6 +248,7 @@ function lessonHtml(unit) {
     <ol>${t.stepsEn.map((step, i) => `<li><span>${teachHtml(step)}</span><span class="zh"><br>${teachHtml(t.stepsZh[i] || "")}</span></li>`).join("")}</ol>
     <p><strong>Worked example<span class="zh"> 例子</span>.</strong> ${teachHtml(t.exampleEn)}</p>
     <p class="zh">${teachHtml(t.exampleZh)}</p>
+    ${diagramHtml(lessonDiagram(unit.id) || {})}
     <p><strong>Boundary<span class="zh"> 界線</span>.</strong> ${teachHtml(t.limitEn)}</p>
     <p class="zh">${teachHtml(t.limitZh)}</p>
   </section>`;

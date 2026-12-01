@@ -61,6 +61,17 @@ function told(k, body, bodyZh, interview, interviewZh, packed) {
   };
 }
 
+function withChart(packed, diagramId, params) {
+  return { ...packed, diagramId, params, cpa: "pictorial" };
+}
+
+function lineScale(values) {
+  const peak = Math.max(...values, 0);
+  const step = 2;
+  const yMax = Math.max(step, Math.ceil(peak / step) * step);
+  return { yMin: 0, yMax, yStep: step };
+}
+
 function mod(n, m) {
   return ((n % m) + m) % m;
 }
@@ -2601,7 +2612,11 @@ function dataPicto(u, k) {
       `象形圖入面，每個圖代表 1 票。蘋果行有 ${a} 個圖，梨行有 ${b} 個圖。塗花咗、寫住 2 嘅圖例係錯的。蘋果多幾多票？`,
       `Use the real key of 1. ${a} − ${b} = ${diff} votes. Do not double the pictures.`,
       `用真正嘅圖例 1。${a} 減 ${b} 等於 ${diff} 票。唔好將圖加倍。`,
-      withSteps(diff, voteSpec(), [`${a} − ${b} = ${diff}`], [`${a} 減 ${b} 等於 ${diff}`]),
+      withChart(withSteps(diff, voteSpec(), [`${a} − ${b} = ${diff}`], [`${a} 減 ${b} 等於 ${diff}`]), "drawPictogram", {
+        key: "Each picture stands for 1 vote.",
+        rejectedKey: "2 is wrong",
+        rows: [{ name: "Apple", count: a }, { name: "Pear", count: b }],
+      }),
     );
   }
   if (kind === 1) {
@@ -2613,19 +2628,30 @@ function dataPicto(u, k) {
       `${whoZh}數到 ${a} 個蘋果圖。每個圖係 1 個蘋果。朋友將佢加倍，得到 ${wrong}。呢一行表示幾多個蘋果？`,
       `The key is 1, so the row shows ${a} apples.`,
       `圖例係 1，所以呢一行表示 ${a} 個蘋果。`,
-      withSteps(a, apple, [`${a} × 1 = ${a}`], [`${a} 乘 1 等於 ${a}`]),
+      withChart(withSteps(a, apple, [`${a} × 1 = ${a}`], [`${a} 乘 1 等於 ${a}`]), "drawPictogram", {
+        key: "Each picture stands for 1 apple.",
+        rows: [{ name: "Apple", count: a }],
+      }),
     );
   }
   const a = pick(u, `${k}a`, 3, 8);
   const b = pick(u, `${k}b`, 2, 7);
+  const erased = pick(u, `${k}c`, 1, 3);
   const total = a + b;
   return told(
     k,
-    `The apple row has ${a} pictures and the pear row has ${b} pictures. Each picture is 1 vote. A third row of ${pick(u, `${k}c`, 1, 3)} pictures was erased and is not counted. How many votes are the two rows together?`,
-    `蘋果行有 ${a} 個圖，梨行有 ${b} 個圖。每個圖係 1 票。第三行 ${pick(u, `${k}c`, 1, 3)} 個圖已經擦走，唔計。兩行一共幾多票？`,
+    `The apple row has ${a} pictures and the pear row has ${b} pictures. Each picture is 1 vote. A third row of ${erased} pictures was erased and is not counted. How many votes are the two rows together?`,
+    `蘋果行有 ${a} 個圖，梨行有 ${b} 個圖。每個圖係 1 票。第三行 ${erased} 個圖已經擦走，唔計。兩行一共幾多票？`,
     `The erased row is gone. ${a} + ${b} = ${total} votes.`,
     `擦走嘅行唔計。${a} 加 ${b} 等於 ${total} 票。`,
-    withSteps(total, voteSpec(), [`${a} + ${b} = ${total}`], [`${a} 加 ${b} 等於 ${total}`]),
+    withChart(withSteps(total, voteSpec(), [`${a} + ${b} = ${total}`], [`${a} 加 ${b} 等於 ${total}`]), "drawPictogram", {
+      key: "Each picture stands for 1 vote.",
+      rows: [
+        { name: "Apple", count: a },
+        { name: "Pear", count: b },
+        { name: "Erased", count: erased, struck: true },
+      ],
+    }),
   );
 }
 
@@ -2643,7 +2669,13 @@ function dataBar1(u, k) {
       `棒形圖入面，1 格代表 ${scale} 本書。條柱有 ${squares} 格。圖旁邊一個正字代表 ${tally}，佢唔係比例。條柱表示幾多本書？`,
       `Multiply the squares by the scale. ${squares} × ${scale} = ${value} books. The 正 is not the scale.`,
       `格數乘比例。${squares} 乘 ${scale} 等於 ${value} 本書。正字唔係比例。`,
-      withSteps(value, bookSpec(), [`${squares} × ${scale} = ${value}`], [`${squares} 乘 ${scale} 等於 ${value}`]),
+      withChart(withSteps(value, bookSpec(), [`${squares} × ${scale} = ${value}`], [`${squares} 乘 ${scale} 等於 ${value}`]), kind === 1 ? "drawHorizontalBars" : "drawBarChart", {
+        title: "棒形圖",
+        scale,
+        unit: "books",
+        bars: [{ name: "Books", exact: value, display: value }],
+        aside: "The 正 beside the chart is 5. It is not the scale.",
+      }),
     );
   }
   if (kind === 2) {
@@ -2657,7 +2689,11 @@ function dataBar1(u, k) {
       `${whoZh}讀到 ${zheng} 個正字同 ${extra} 劃。一個正係 5，唔係 1。如果每個正當一劃，會得到 ${wrong}。一共有幾多劃？`,
       `${zheng} × 5 + ${extra} = ${total} marks.`,
       `${zheng} 乘 5 加 ${extra} 等於 ${total} 劃。`,
-      withSteps(total, countSpec("marks", "劃", { also: ["mark"], zh: ["筆"] }), [`${zheng} × 5 + ${extra} = ${total}`], [`${zheng} 乘 5 加 ${extra} 等於 ${total}`]),
+      withChart(withSteps(total, countSpec("marks", "劃", { also: ["mark"], zh: ["筆"] }), [`${zheng} × 5 + ${extra} = ${total}`], [`${zheng} 乘 5 加 ${extra} 等於 ${total}`]), "drawTally", {
+        title: "Tally",
+        groups: zheng,
+        extra,
+      }),
     );
   }
   const zheng = pick(u, `${k}z`, 1, 3);
@@ -2670,7 +2706,11 @@ function dataBar1(u, k) {
     `正字記錄有 ${zheng} 個正同 ${tu} 個丅。一個正係 5，丅 係 2。${whoZh}數 ${wrong} 個符號，冇數筆劃。呢個正字記錄表示幾多？`,
     `${zheng} × 5 + ${tu} × 2 = ${total}.`,
     `${zheng} 乘 5 加 ${tu} 乘 2 等於 ${total}。`,
-    withSteps(total, countSpec("marks", "劃", { also: ["mark"], zh: ["筆"] }), [`${zheng} × 5 + ${tu} × 2 = ${total}`], [`${zheng} 乘 5 加 ${tu} 乘 2 等於 ${total}`]),
+    withChart(withSteps(total, countSpec("marks", "劃", { also: ["mark"], zh: ["筆"] }), [`${zheng} × 5 + ${tu} × 2 = ${total}`], [`${zheng} 乘 5 加 ${tu} 乘 2 等於 ${total}`]), "drawTally", {
+      title: "Tally",
+      groups: zheng,
+      pairs: tu,
+    }),
   );
 }
 
@@ -2688,7 +2728,16 @@ function dataBar2(u, k) {
       `書本嘅準確數係 ${a} 同 ${b}。用四捨五入法去到最接近嘅十，變成 ${roundOff(a, 10)} 同 ${roundOff(b, 10)}，約數相加係 ${wrong}。準確總數係幾多？`,
       `Add the exact figures. ${a} + ${b} = ${exact} books. Do not add the rounded values.`,
       `將準確數相加。${a} 加 ${b} 等於 ${exact} 本書。唔好加約數。`,
-      withSteps(exact, bookSpec(), [`${a} + ${b} = ${exact}`], [`${a} 加 ${b} 等於 ${exact}`]),
+      withChart(withSteps(exact, bookSpec(), [`${a} + ${b} = ${exact}`], [`${a} 加 ${b} 等於 ${exact}`]), "drawBarChart", {
+        title: "棒形圖（二）",
+        scale: 10,
+        unit: "books, rounded",
+        exact: true,
+        bars: [
+          { name: "A", exact: a, display: roundOff(a, 10) },
+          { name: "B", exact: b, display: roundOff(b, 10) },
+        ],
+      }),
     );
   }
   if (kind === 1) {
@@ -2701,7 +2750,12 @@ function dataBar2(u, k) {
       `棒形圖 1 格代表 ${scale} 人。條柱有 ${squares} 格。${whoZh}數完格數就停。條柱表示幾多人？`,
       `${squares} × ${scale} = ${value} people.`,
       `${squares} 乘 ${scale} 等於 ${value} 人。`,
-      withSteps(value, peopleSpec(), [`${squares} × ${scale} = ${value}`], [`${squares} 乘 ${scale} 等於 ${value}`]),
+      withChart(withSteps(value, peopleSpec(), [`${squares} × ${scale} = ${value}`], [`${squares} 乘 ${scale} 等於 ${value}`]), "drawBarChart", {
+        title: "棒形圖（二）",
+        scale,
+        unit: "people",
+        bars: [{ name: "People", exact: value, display: value }],
+      }),
     );
   }
   const each = [10, 20, 25, 50][k % 4];
@@ -2716,7 +2770,13 @@ function dataBar2(u, k) {
     `有 ${pupils} 個學生要去。每架車坐 ${each} 人。棒形圖顯示約數 ${rounded}，座位唔可以用呢個約數。要人人有位，需要幾多架車？`,
     `${pupils} ÷ ${each} is not a whole number of vans. Rounding up gives ${vans} vans.`,
     `${pupils} 除以 ${each} 唔係整數架車。向上取整係 ${vans} 架車。`,
-    withSteps(vans, vanSpec(), [`${pupils} ÷ ${each} → ${vans}`], [`${pupils} 除以 ${each}，向上取整等於 ${vans}`]),
+    withChart(withSteps(vans, vanSpec(), [`${pupils} ÷ ${each} → ${vans}`], [`${pupils} 除以 ${each}，向上取整等於 ${vans}`]), "drawBarChart", {
+      title: "Rounded bar. Use the exact count for seats.",
+      scale: 10,
+      unit: "pupils, rounded",
+      exact: true,
+      bars: [{ name: "Going", exact: pupils, display: roundOff(pupils, 10) }],
+    }),
   );
 }
 
@@ -2732,7 +2792,12 @@ function dataBar3(u, k) {
       `1 格代表 1000 人。條柱有 ${squares} 格。${whoZh}只數格，話有 ${squares} 人。條柱表示幾多人？`,
       `Use the scale. ${squares} × 1000 = ${people} people.`,
       `用比例。${squares} 乘 1000 等於 ${people} 人。`,
-      withSteps(people, peopleSpec(), [`${squares} × 1000 = ${people}`], [`${squares} 乘 1000 等於 ${people}`]),
+      withChart(withSteps(people, peopleSpec(), [`${squares} × 1000 = ${people}`], [`${squares} 乘 1000 等於 ${people}`]), "drawBarChart", {
+        title: "棒形圖（三）",
+        scale: 1000,
+        unit: "people",
+        bars: [{ name: "People", exact: people, display: people }],
+      }),
     );
   }
   if (kind === 1) {
@@ -2745,7 +2810,12 @@ function dataBar3(u, k) {
       `同一組入面，男生柱有 ${boys} 格，女生柱有 ${girls} 格。1 格係 1000 人。如果只減格數，會得到 ${boys - girls}。男生多幾多人？`,
       `Each square is 1000 people. (${boys} − ${girls}) × 1000 = ${diff} people.`,
       `每格係 1000 人。（${boys} 減 ${girls}）乘 1000 等於 ${diff} 人。`,
-      withSteps(diff, peopleSpec(), [`(${boys} − ${girls}) × 1000 = ${diff}`], [`（${boys} 減 ${girls}）乘 1000 等於 ${diff}`]),
+      withChart(withSteps(diff, peopleSpec(), [`(${boys} − ${girls}) × 1000 = ${diff}`], [`（${boys} 減 ${girls}）乘 1000 等於 ${diff}`]), "drawCompoundBars", {
+        scale: 1000,
+        unit: "people",
+        series: ["Boys", "Girls"],
+        groups: [{ name: "Group", values: [boys * 1000, girls * 1000] }],
+      }),
     );
   }
   const squares = pick(u, `${k}sq`, 3, 8);
@@ -2757,7 +2827,12 @@ function dataBar3(u, k) {
     `${whoZh}將 ${squares} 格誤讀成 ${wrong} 人。圖例寫 1 格等於 1000 人。正確人數係幾多？`,
     `The misread number is only the square count. ${squares} × 1000 = ${people} people.`,
     `誤讀嘅數只係格數。${squares} 乘 1000 等於 ${people} 人。`,
-    withSteps(people, peopleSpec(), [`${squares} × 1000 = ${people}`], [`${squares} 乘 1000 等於 ${people}`]),
+    withChart(withSteps(people, peopleSpec(), [`${squares} × 1000 = ${people}`], [`${squares} 乘 1000 等於 ${people}`]), "drawBarChart", {
+      title: "棒形圖（三）",
+      scale: 1000,
+      unit: "people",
+      bars: [{ name: "People", exact: people, display: people }],
+    }),
   );
 }
 
@@ -2776,7 +2851,12 @@ function dataAverage(u, k) {
       `${whoZh}嘅分數係 ${scores[0]}、${scores[1]} 同 ${scores[2]}。${cancelled} 分已經取消，唔可以計入。計得嘅分數平均係幾多？`,
       `The cancelled mark is left out. (${scores[0]} + ${scores[1]} + ${scores[2]}) ÷ 3 = ${avg}.`,
       `取消嘅分數唔計。（${scores[0]} 加 ${scores[1]} 加 ${scores[2]}）除以 3 等於 ${avg}。`,
-      plain(avg, [`${sum} ÷ 3 = ${avg}`], [`${sum} 除以 3 等於 ${avg}`]),
+      withChart(plain(avg, [`${sum} ÷ 3 = ${avg}`], [`${sum} 除以 3 等於 ${avg}`]), "drawTable", {
+        title: "Marks. The crossed row does not count.",
+        headers: ["Paper", "Mark"],
+        rows: [["1", String(scores[0])], ["2", String(scores[1])], ["3", String(scores[2])], ["Cancelled", String(cancelled)]],
+        strikeRows: [3],
+      }),
     );
   }
   if (kind === 1) {
@@ -2790,7 +2870,11 @@ function dataAverage(u, k) {
       `四個分數係 ${scores.join("、")}。${whoZh}因為有一份卷睇落較短，就除以 3。四個分數嘅平均係幾多？`,
       `There are four marks, so divide the sum by 4. ${sum} ÷ 4 = ${avg}.`,
       `有四個分數，所以和要除以 4。${sum} 除以 4 等於 ${avg}。`,
-      plain(avg, [`${sum} ÷ 4 = ${avg}`], [`${sum} 除以 4 等於 ${avg}`]),
+      withChart(plain(avg, [`${sum} ÷ 4 = ${avg}`], [`${sum} 除以 4 等於 ${avg}`]), "drawTable", {
+        title: "All four marks count",
+        headers: ["Paper", "Mark"],
+        rows: scores.map((score, index) => [String(index + 1), String(score)]),
+      }),
     );
   }
   const base = pick(u, `${k}b`, 4, 10);
@@ -2804,7 +2888,12 @@ function dataAverage(u, k) {
     `三個學生睇咗 ${counts[0]}、${counts[1]} 同 ${counts[2]} 本書。第四個學生嘅 ${decoy} 本書係另一班，唔計。三個學生平均睇幾多本書？`,
     `Exclude the other class. ${sum} ÷ 3 = ${avg} books.`,
     `另一班唔計。${sum} 除以 3 等於 ${avg} 本書。`,
-    withSteps(avg, bookSpec(), [`${sum} ÷ 3 = ${avg}`], [`${sum} 除以 3 等於 ${avg}`]),
+    withChart(withSteps(avg, bookSpec(), [`${sum} ÷ 3 = ${avg}`], [`${sum} 除以 3 等於 ${avg}`]), "drawTable", {
+      title: "Books read. The crossed row is another class.",
+      headers: ["Pupil", "Books"],
+      rows: [["1", String(counts[0])], ["2", String(counts[1])], ["3", String(counts[2])], ["Other class", String(decoy)]],
+      strikeRows: [3],
+    }),
   );
 }
 
@@ -2812,8 +2901,8 @@ function dataLine(u, k) {
   const { who, whoZh } = person(u, k);
   const km = catalogueSpec("km");
   const kind = k % 3;
-  const flat = pick(u, `${k}f`, 4, 14);
-  const rise = pick(u, `${k}r`, 2, 8);
+  const flat = pick(u, `${k}f`, 2, 7) * 2;
+  const rise = pick(u, `${k}r`, 1, 4) * 2;
   const top = flat + rise;
   if (kind === 0) {
     return told(
@@ -2822,18 +2911,31 @@ function dataLine(u, k) {
       `折線先維持喺 ${flat} 公里，再升到 ${top} 公里。${whoZh}將休息時嘅高度 ${flat} 加到最高點。上升嗰段增加幾多公里？`,
       `The increase is the rise only. ${top} − ${flat} = ${rise} km. The horizontal part is a rest.`,
       `增加只計上升。${top} 減 ${flat} 等於 ${rise} 公里。橫線嗰段係休息。`,
-      withSteps(rise, km, [`${top} − ${flat} = ${rise}`], [`${top} 減 ${flat} 等於 ${rise}`]),
+      withChart(withSteps(rise, km, [`${top} − ${flat} = ${rise}`], [`${top} 減 ${flat} 等於 ${rise}`]), "drawValueLine", {
+        title: "折線圖",
+        yUnit: "km",
+        labels: ["Rest", "Still resting", "After the rise"],
+        values: [flat, flat, top],
+        ...lineScale([flat, top]),
+      }),
     );
   }
   if (kind === 1) {
-    const later = top + pick(u, `${k}m`, 1, 4);
+    const later = top + pick(u, `${k}m`, 1, 2) * 2;
     return told(
       k,
       `The line rises from ${flat} km to ${top} km, then a later point at ${later} km is on another day and is not this increase. How many kilometres did this rise increase?`,
       `折線由 ${flat} 公里升到 ${top} 公里。之後另一日嘅 ${later} 公里唔係呢次增加。呢次上升增加幾多公里？`,
       `Use only this rise. ${top} − ${flat} = ${rise} km.`,
       `只用呢次上升。${top} 減 ${flat} 等於 ${rise} 公里。`,
-      withSteps(rise, km, [`${top} − ${flat} = ${rise}`], [`${top} 減 ${flat} 等於 ${rise}`]),
+      withChart(withSteps(rise, km, [`${top} − ${flat} = ${rise}`], [`${top} 減 ${flat} 等於 ${rise}`]), "drawValueLine", {
+        title: "折線圖",
+        yUnit: "km",
+        labels: ["Start", "End of this rise", "Another day"],
+        values: [flat, top, later],
+        notes: { 2: "another day" },
+        ...lineScale([flat, top, later]),
+      }),
     );
   }
   return told(
@@ -2842,19 +2944,31 @@ function dataLine(u, k) {
     `由第一個記號到第二個，折線喺 ${flat} 公里打橫。${whoZh}將高度當成增加。橫線嗰段距離增加幾多公里？`,
     `A horizontal segment is a rest, so the increase is 0 km. ${flat} km is the height, not an increase.`,
     `橫線係休息，所以增加係 0 公里。${flat} 公里係高度，唔係增加。`,
-    withSteps(0, km, ["horizontal increase = 0"], ["橫線增加係 0"]),
+    withChart(withSteps(0, km, ["horizontal increase = 0"], ["橫線增加係 0"]), "drawValueLine", {
+      title: "折線圖",
+      yUnit: "km",
+      labels: ["First mark", "Second mark"],
+      values: [flat, flat],
+      ...lineScale([flat]),
+    }),
   );
 }
 
 function dataPie(u, k) {
   const { who, whoZh } = person(u, k);
-  const dens = [2, 4, 5, 8];
-  const nums = [1, 1, 2, 3];
-  const den = dens[k % 4];
-  const num = nums[k % 4];
+  const fracs = [[1, 2], [1, 4], [1, 3], [3, 8], [2, 3], [3, 4], [1, 6], [5, 8]];
+  const [num, den] = fracs[k % fracs.length];
   const mult = pick(u, `${k}m`, 3, 8);
   const whole = den * mult;
   const part = num * mult;
+  const angle = (360 * num) / den;
+  const pie = {
+    caption: `${whole} pupils. The marked angle is already given.`,
+    sectors: [
+      { label: `Red ${angle}°`, angle },
+      { label: `Other ${360 - angle}°`, angle: 360 - angle },
+    ],
+  };
   const kind = k % 2;
   if (kind === 0) {
     return told(
@@ -2863,7 +2977,7 @@ function dataPie(u, k) {
       `全班 ${whole} 個學生係成個圓形圖。紅色扇形係個圓嘅 ${num}/${den}。成個圓係 360 度，360 唔加落學生人數。紅色扇形有幾多個學生？`,
       `${num}/${den} of ${whole} is ${part} pupils. The 360 degrees are not a number of pupils.`,
       `${whole} 嘅 ${num}/${den} 係 ${part} 個學生。360 度唔係學生人數。`,
-      withSteps(part, pupilSpec(), [`${whole} × ${num} ÷ ${den} = ${part}`], [`${whole} 乘 ${num} 除以 ${den} 等於 ${part}`]),
+      withChart(withSteps(part, pupilSpec(), [`${whole} × ${num} ÷ ${den} = ${part}`], [`${whole} 乘 ${num} 除以 ${den} 等於 ${part}`]), "drawPie", pie),
     );
   }
   const other = whole - part;
@@ -2873,7 +2987,7 @@ function dataPie(u, k) {
     `${whole} 個學生嘅 ${num}/${den} 揀紅色。${whoZh}將其餘 ${other} 人當成紅色扇形。360 度嘅整體唔係多一班。幾多個學生揀紅色？`,
     `The red sector is the fraction itself. ${whole} × ${num} ÷ ${den} = ${part} pupils.`,
     `紅色扇形就係呢個分數。${whole} 乘 ${num} 除以 ${den} 等於 ${part} 個學生。`,
-    withSteps(part, pupilSpec(), [`${whole} × ${num} ÷ ${den} = ${part}`], [`${whole} 乘 ${num} 除以 ${den} 等於 ${part}`]),
+    withChart(withSteps(part, pupilSpec(), [`${whole} × ${num} ÷ ${den} = ${part}`], [`${whole} 乘 ${num} 除以 ${den} 等於 ${part}`]), "drawPie", pie),
   );
 }
 
@@ -2881,9 +2995,9 @@ function dataAbuse(u, k) {
   const { who, whoZh } = person(u, k);
   const kind = k % 3;
   if (kind === 0) {
-    const origin = pick(u, `${k}o`, 20, 40);
-    const low = origin + pick(u, `${k}a`, 8, 16);
-    const extra = pick(u, `${k}e`, 3, 9);
+    const origin = pick(u, `${k}o`, 5, 10) * 4;
+    const low = origin + pick(u, `${k}a`, 2, 4) * 4;
+    const extra = pick(u, `${k}e`, 1, 2) * 4;
     const high = low + extra;
     return told(
       k,
@@ -2891,13 +3005,19 @@ function dataAbuse(u, k) {
       `棒形圖嘅刻度由 ${origin} 開始，唔由 0 開始。兩條柱係 ${low} 同 ${high}。${whoZh}只將 ${high} 減 ${origin}。較高嗰條柱多幾多？`,
       `The true difference uses both bar values. ${high} − ${low} = ${extra} people. The axis start is not subtracted again.`,
       `真正相差要用兩個柱值。${high} 減 ${low} 等於 ${extra} 人。刻度起點唔使再減一次。`,
-      withSteps(extra, peopleSpec(), [`${high} − ${low} = ${extra}`], [`${high} 減 ${low} 等於 ${extra}`]),
+      withChart(withSteps(extra, peopleSpec(), [`${high} − ${low} = ${extra}`], [`${high} 減 ${low} 等於 ${extra}`]), "drawAxisBars", {
+        title: "Misleading bar chart",
+        yMin: origin,
+        yMax: high,
+        unit: "people",
+        bars: [{ name: "Shorter", value: low }, { name: "Taller", value: high }],
+      }),
     );
   }
   if (kind === 1) {
-    const origin = pick(u, `${k}o`, 30, 50);
-    const low = origin + pick(u, `${k}a`, 10, 18);
-    const extra = pick(u, `${k}e`, 2, 8);
+    const origin = pick(u, `${k}o`, 8, 12) * 4;
+    const low = origin + pick(u, `${k}a`, 2, 4) * 4;
+    const extra = pick(u, `${k}e`, 1, 2) * 4;
     const high = low + extra;
     return told(
       k,
@@ -2905,7 +3025,13 @@ function dataAbuse(u, k) {
       `刻度由 ${origin} 開始。一條柱係 ${low}，另一條係 ${high}。較高嗰條睇落大好多。話較高嗰條係較矮嗰條嘅兩倍，公唔公平？`,
       `${high} is not twice ${low}. The broken scale exaggerates the gap, so the answer is no.`,
       `${high} 唔係 ${low} 嘅兩倍。斷開嘅刻度誇大差距，所以答案係唔係。`,
-      yesno(false, [`${high} is not twice ${low}`], [`${high} 唔係 ${low} 嘅兩倍`]),
+      withChart(yesno(false, [`${high} is not twice ${low}`], [`${high} 唔係 ${low} 嘅兩倍`]), "drawAxisBars", {
+        title: "Misleading bar chart",
+        yMin: origin,
+        yMax: high,
+        unit: "people",
+        bars: [{ name: "Shorter", value: low }, { name: "Taller", value: high }],
+      }),
     );
   }
   const amount = pick(u, `${k}n`, 3, 9);
@@ -2916,7 +3042,10 @@ function dataAbuse(u, k) {
     `一幅圖代表 ${amount} 個學生。下一幅圖高一倍又闊一倍，但真正數量只係多一倍。第二幅圖嘅面積係幾多倍？`,
     `Height and width both double, so the area is 2 × 2 = ${areaTimes} times as large. Doubling the amount is a different fact.`,
     `高同闊都變成兩倍，所以面積係 2 乘 2，等於 ${areaTimes} 倍。數量多一倍係另一件事。`,
-    withSteps(areaTimes, countSpec("times", "倍", { also: ["time"] }), ["2 × 2 = 4"], ["2 乘 2 等於 4"]),
+    withChart(withSteps(areaTimes, countSpec("times", "倍", { also: ["time"] }), ["2 × 2 = 4"], ["2 乘 2 等於 4"]), "drawScaledPictures", {
+      amount,
+      unit: "pupils",
+    }),
   );
 }
 

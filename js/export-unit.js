@@ -2,6 +2,7 @@
 
 import { DIAGRAM_HELPERS } from "./diagrams.js";
 import { buildDocx, saveDocx } from "./docx.js";
+import { lessonDiagram } from "./lesson-diagrams.js";
 
 export const ANSWER_LINE = "Answer: ________________________________";
 
@@ -49,6 +50,8 @@ function lessonBlocks(blocks, unit, bilingual) {
   push(blocks, "h2", "Worked example");
   push(blocks, "p", t.exampleEn, { colour: true });
   if (bilingual) push(blocks, "p", t.exampleZh, { colour: true });
+  const lessonSvg = diagramSvg(lessonDiagram(unit.id) || {});
+  if (lessonSvg) blocks.push({ type: "svg", svg: svgForLanguage(lessonSvg, bilingual) });
   push(blocks, "h2", "Boundary");
   push(blocks, "p", t.limitEn, { colour: true });
   if (bilingual) push(blocks, "p", t.limitZh, { colour: true });
