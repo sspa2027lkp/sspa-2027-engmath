@@ -74,6 +74,9 @@ function questionBlocks(blocks, items, bilingual, key) {
     if (key) {
       push(blocks, "p", `Official answer: ${item.answer || ""}`, { colour: true });
       if (bilingual && item.answer_zh) push(blocks, "p", item.answer_zh, { colour: true });
+      if (item.statement) push(blocks, "p", `Answer statement: ${item.statement}`, { colour: true });
+      if (bilingual && item.statement_zh) push(blocks, "p", item.statement_zh, { colour: true });
+      for (const step of item.solution || []) push(blocks, "p", step, { colour: true });
       push(blocks, "p", item.interview || "", { colour: true });
       if (bilingual && item.interview_zh) push(blocks, "p", item.interview_zh, { colour: true });
     }

@@ -42,6 +42,7 @@ import {
   triangleArea,
   zhNum,
 } from "./maths.js";
+import { polishFactoryItem } from "./answer-units.js";
 import { clockAngles, angDist } from "./diagrams.js";
 
 function nz(n) {
@@ -87,7 +88,7 @@ export function makeItem(unit, row) {
   const built = build(unit, row);
   guard(unit, row, built);
   const slotTier = row.slot === "Q1" ? 1 : row.slot === "Q2" ? 2 : 3;
-  return {
+  const item = {
     id: row.id || `${unit.id}-${row.slot}`,
     unitId: unit.id,
     grade: unit.grade,
@@ -108,6 +109,7 @@ export function makeItem(unit, row) {
     source: row.source || "original",
     op: row.op,
   };
+  return polishFactoryItem(row, item);
 }
 
 function guard(unit, row, built) {

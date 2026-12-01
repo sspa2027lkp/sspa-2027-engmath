@@ -1,6 +1,9 @@
 /**
- * Auto-mark typed answers. Accepts reasonable equivalent forms
- * (units optional, fraction styles, Cantonese and English).
+ * Auto-mark typed answers.
+ * Equivalent forms are accepted, including unit spellings.
+ * When a question requires a unit, a bare number is not correct.
+ * Clock times, fractions, percentages, yes/no, and plain numbers
+ * stay as they are unless expect.unit (or money) asks for more.
  * An empty answer is not a submit.
  */
 
@@ -59,6 +62,29 @@ export function extractNumbers(raw) {
   return out;
 }
 
+function numbersInOrder(raw) {
+  const s = normalise(raw);
+  const found = [];
+  const re = /-?\d+(?:\.\d+)?/g;
+  let m;
+  while ((m = re.exec(s))) found.push({ index: m.index, value: Number(m[0]), length: m[0].length });
+  const zh = /[零〇一二三四五六七八九十百千兩两]+/g;
+  while ((m = zh.exec(s))) {
+    const value = parseZhInt(m[0]);
+    if (value == null) continue;
+    found.push({ index: m.index, value, length: m[0].length });
+  }
+  found.sort((a, b) => a.index - b.index || b.length - a.length);
+  const out = [];
+  let end = -1;
+  for (const item of found) {
+    if (item.index < end) continue;
+    out.push(item.value);
+    end = item.index + item.length;
+  }
+  return out;
+}
+
 function extractFractions(raw) {
   const s = normalise(raw);
   const found = [];
@@ -76,13 +102,13 @@ function extractFractions(raw) {
   for (const [ch, fr] of Object.entries(UNICODE_FRAC)) {
     if (s.includes(ch)) found.push({ num: fr[0], den: fr[1], raw: ch, mixed: false });
   }
-  const zh = /([零〇一二三四五六七八九十百千兩两\d]+)分之([零〇一二三四五六七八九十百千兩两\d]+)/g;
+  const zh = /([零〇一二三四五六七八九十百千兩两\d]+)\s*分之\s*([零〇一二三四五六七八九十百千兩两\d]+)/g;
   while ((m = zh.exec(s))) {
     const den = parseZhInt(m[1]);
     const num = parseZhInt(m[2]);
     if (den && num != null) found.push({ num, den, raw: m[0], mixed: false });
   }
-  const mixedZh = /([零〇一二三四五六七八九十百千兩两\d]+)又([零〇一二三四五六七八九十百千兩两\d]+)分之([零〇一二三四五六七八九十百千兩两\d]+)/g;
+  const mixedZh = /([零〇一二三四五六七八九十百千兩两\d]+)\s*又\s*([零〇一二三四五六七八九十百千兩两\d]+)\s*分之\s*([零〇一二三四五六七八九十百千兩两\d]+)/g;
   while ((m = mixedZh.exec(s))) {
     const w = parseZhInt(m[1]);
     const den = parseZhInt(m[2]);
@@ -153,6 +179,250 @@ function labelledOk(expect, raw) {
     if (n == null) return false;
     return Math.abs(n - pair.value) <= (pair.tolerance ?? 1e-6);
   });
+}
+
+const UNIT_TOKEN = {
+  cm2: "\uE001",
+  m2: "\uE002",
+  km2: "\uE003",
+  cm3: "\uE004",
+  m3: "\uE005",
+  kmh: "\uE006",
+  ms: "\uE007",
+  perh: "\uE008",
+  pers: "\uE009",
+  cm: "\uE00A",
+  mm: "\uE00B",
+  km: "\uE00C",
+  kg: "\uE00D",
+  mL: "\uE00E",
+  min: "\uE00F",
+  h: "\uE010",
+  s: "\uE011",
+  L: "\uE012",
+  g: "\uE013",
+  m: "\uE014",
+  dollar: "\uE015",
+};
+
+const UNIT_PHRASES = [
+  ["square centimetres", UNIT_TOKEN.cm2],
+  ["square centimeters", UNIT_TOKEN.cm2],
+  ["square centimetre", UNIT_TOKEN.cm2],
+  ["square centimeter", UNIT_TOKEN.cm2],
+  ["square metres", UNIT_TOKEN.m2],
+  ["square meters", UNIT_TOKEN.m2],
+  ["square metre", UNIT_TOKEN.m2],
+  ["square meter", UNIT_TOKEN.m2],
+  ["square kilometres", UNIT_TOKEN.km2],
+  ["square kilometers", UNIT_TOKEN.km2],
+  ["square kilometre", UNIT_TOKEN.km2],
+  ["square kilometer", UNIT_TOKEN.km2],
+  ["cubic centimetres", UNIT_TOKEN.cm3],
+  ["cubic centimeters", UNIT_TOKEN.cm3],
+  ["cubic centimetre", UNIT_TOKEN.cm3],
+  ["cubic centimeter", UNIT_TOKEN.cm3],
+  ["cubic cm", UNIT_TOKEN.cm3],
+  ["cubic metres", UNIT_TOKEN.m3],
+  ["cubic meters", UNIT_TOKEN.m3],
+  ["cubic metre", UNIT_TOKEN.m3],
+  ["cubic meter", UNIT_TOKEN.m3],
+  ["square cm", UNIT_TOKEN.cm2],
+  ["square m", UNIT_TOKEN.m2],
+  ["sq. cm", UNIT_TOKEN.cm2],
+  ["sq cm", UNIT_TOKEN.cm2],
+  ["sq.cm", UNIT_TOKEN.cm2],
+  ["sqcm", UNIT_TOKEN.cm2],
+  ["sq. m", UNIT_TOKEN.m2],
+  ["sq m", UNIT_TOKEN.m2],
+  ["sq.m", UNIT_TOKEN.m2],
+  ["sqm", UNIT_TOKEN.m2],
+  ["kilometres per hour", UNIT_TOKEN.kmh],
+  ["kilometers per hour", UNIT_TOKEN.kmh],
+  ["km per hour", UNIT_TOKEN.kmh],
+  ["metres per second", UNIT_TOKEN.ms],
+  ["meters per second", UNIT_TOKEN.ms],
+  ["m per second", UNIT_TOKEN.ms],
+  ["cm^2", UNIT_TOKEN.cm2],
+  ["cm2", UNIT_TOKEN.cm2],
+  ["m^2", UNIT_TOKEN.m2],
+  ["m2", UNIT_TOKEN.m2],
+  ["km^2", UNIT_TOKEN.km2],
+  ["km2", UNIT_TOKEN.km2],
+  ["cm^3", UNIT_TOKEN.cm3],
+  ["cm3", UNIT_TOKEN.cm3],
+  ["m^3", UNIT_TOKEN.m3],
+  ["m3", UNIT_TOKEN.m3],
+  ["km/h", UNIT_TOKEN.kmh],
+  ["kmh", UNIT_TOKEN.kmh],
+  ["m/s", UNIT_TOKEN.ms],
+  ["centimetres", UNIT_TOKEN.cm],
+  ["centimeters", UNIT_TOKEN.cm],
+  ["centimetre", UNIT_TOKEN.cm],
+  ["centimeter", UNIT_TOKEN.cm],
+  ["millimetres", UNIT_TOKEN.mm],
+  ["millimeters", UNIT_TOKEN.mm],
+  ["millimetre", UNIT_TOKEN.mm],
+  ["millimeter", UNIT_TOKEN.mm],
+  ["kilometres", UNIT_TOKEN.km],
+  ["kilometers", UNIT_TOKEN.km],
+  ["kilometre", UNIT_TOKEN.km],
+  ["kilometer", UNIT_TOKEN.km],
+  ["millilitres", UNIT_TOKEN.mL],
+  ["milliliters", UNIT_TOKEN.mL],
+  ["millilitre", UNIT_TOKEN.mL],
+  ["milliliter", UNIT_TOKEN.mL],
+  ["kilograms", UNIT_TOKEN.kg],
+  ["kilogram", UNIT_TOKEN.kg],
+  ["minutes", UNIT_TOKEN.min],
+  ["minute", UNIT_TOKEN.min],
+  ["mins", UNIT_TOKEN.min],
+  ["seconds", UNIT_TOKEN.s],
+  ["second", UNIT_TOKEN.s],
+  ["secs", UNIT_TOKEN.s],
+  ["sec", UNIT_TOKEN.s],
+  ["hours", UNIT_TOKEN.h],
+  ["hour", UNIT_TOKEN.h],
+  ["hrs", UNIT_TOKEN.h],
+  ["hr", UNIT_TOKEN.h],
+  ["litres", UNIT_TOKEN.L],
+  ["liters", UNIT_TOKEN.L],
+  ["litre", UNIT_TOKEN.L],
+  ["liter", UNIT_TOKEN.L],
+  ["grams", UNIT_TOKEN.g],
+  ["gram", UNIT_TOKEN.g],
+  ["metres", UNIT_TOKEN.m],
+  ["meters", UNIT_TOKEN.m],
+  ["metre", UNIT_TOKEN.m],
+  ["meter", UNIT_TOKEN.m],
+  ["dollars", UNIT_TOKEN.dollar],
+  ["dollar", UNIT_TOKEN.dollar],
+  ["平方公里", UNIT_TOKEN.km2],
+  ["平方千米", UNIT_TOKEN.km2],
+  ["平方厘米", UNIT_TOKEN.cm2],
+  ["平方米", UNIT_TOKEN.m2],
+  ["立方厘米", UNIT_TOKEN.cm3],
+  ["立方米", UNIT_TOKEN.m3],
+  ["公里/小時", UNIT_TOKEN.kmh],
+  ["公里每小時", UNIT_TOKEN.kmh],
+  ["千米/小時", UNIT_TOKEN.kmh],
+  ["米/秒", UNIT_TOKEN.ms],
+  ["米每秒", UNIT_TOKEN.ms],
+  ["每小時", UNIT_TOKEN.perh],
+  ["每秒", UNIT_TOKEN.pers],
+  ["厘米", UNIT_TOKEN.cm],
+  ["毫米", UNIT_TOKEN.mm],
+  ["公里", UNIT_TOKEN.km],
+  ["千米", UNIT_TOKEN.km],
+  ["毫升", UNIT_TOKEN.mL],
+  ["千克", UNIT_TOKEN.kg],
+  ["公斤", UNIT_TOKEN.kg],
+  ["個鐘", UNIT_TOKEN.h],
+  ["小時", UNIT_TOKEN.h],
+  ["分鐘", UNIT_TOKEN.min],
+  ["km", UNIT_TOKEN.km],
+  ["mm", UNIT_TOKEN.mm],
+  ["cm", UNIT_TOKEN.cm],
+  ["ml", UNIT_TOKEN.mL],
+  ["kg", UNIT_TOKEN.kg],
+  ["min", UNIT_TOKEN.min],
+  ["米", UNIT_TOKEN.m],
+  ["克", UNIT_TOKEN.g],
+  ["升", UNIT_TOKEN.L],
+  ["秒", UNIT_TOKEN.s],
+  ["元", UNIT_TOKEN.dollar],
+  ["蚊", UNIT_TOKEN.dollar],
+  ["m", UNIT_TOKEN.m],
+  ["g", UNIT_TOKEN.g],
+  ["l", UNIT_TOKEN.L],
+  ["h", UNIT_TOKEN.h],
+  ["s", UNIT_TOKEN.s],
+];
+
+function escapeReg(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function replaceUnitPhrase(text, phrase, token) {
+  const re = new RegExp(`(^|[^a-z])${escapeReg(phrase)}(?=$|[^a-z0-9])`, "gi");
+  return text.replace(re, `$1${token}`);
+}
+
+export function tagUnits(raw) {
+  let text = normalise(raw).toLowerCase();
+  if (text.includes("$")) text += UNIT_TOKEN.dollar;
+  for (const [phrase, token] of UNIT_PHRASES) text = replaceUnitPhrase(text, phrase, token);
+  return text;
+}
+
+function containsLooseForm(raw, form) {
+  const f = normalise(form).toLowerCase();
+  if (!f) return false;
+  const s = normalise(raw).toLowerCase();
+  if (/[\u4e00-\u9fff$]/.test(f)) return s.includes(f);
+  const re = new RegExp(`(?:^|[^a-z])${escapeReg(f)}(?=$|[^a-z0-9])`, "i");
+  return re.test(s);
+}
+
+function singularOf(word) {
+  const w = String(word).toLowerCase();
+  if (w === "people") return "person";
+  if (w === "children") return "child";
+  if (w === "vertices") return "vertex";
+  if (w.endsWith("ies") && w.length > 4) return `${w.slice(0, -3)}y`;
+  if (/(ses|xes|zes|ches|shes)$/.test(w)) return w.slice(0, -2);
+  if (w.endsWith("s") && !w.endsWith("ss") && w.length > 3) return w.slice(0, -1);
+  return w;
+}
+
+const CATALOGUE_IDS = ["cm2", "m2", "km2", "cm3", "m3", "kmh", "ms", "cm", "mm", "km", "kg", "mL", "min", "h", "s", "L", "g", "m"];
+
+export function soleCatalogueUnit(raw) {
+  const tags = tagUnits(raw);
+  const present = new Set(CATALOGUE_IDS.filter((id) => tags.includes(UNIT_TOKEN[id])));
+  if (tags.includes(UNIT_TOKEN.kmh) || (present.has("km") && (tags.includes(UNIT_TOKEN.h) || tags.includes(UNIT_TOKEN.perh)))) {
+    present.add("kmh");
+    present.delete("km");
+    present.delete("h");
+  }
+  if (tags.includes(UNIT_TOKEN.ms) || (present.has("m") && (tags.includes(UNIT_TOKEN.s) || tags.includes(UNIT_TOKEN.pers)))) {
+    present.add("ms");
+    present.delete("m");
+    present.delete("s");
+  }
+  if (present.size !== 1) return null;
+  return [...present][0];
+}
+
+export function hasUnit(raw, expect) {
+  if (!expect || !expect.unit && !(expect.unitAlso || expect.unitZh)) return false;
+  const tags = tagUnits(raw);
+  const id = expect.unit;
+  if (id && UNIT_TOKEN[id] && tags.includes(UNIT_TOKEN[id])) return true;
+  if (id === "kmh" && tags.includes(UNIT_TOKEN.km) && (tags.includes(UNIT_TOKEN.h) || tags.includes(UNIT_TOKEN.perh))) return true;
+  if (id === "ms" && tags.includes(UNIT_TOKEN.m) && (tags.includes(UNIT_TOKEN.s) || tags.includes(UNIT_TOKEN.pers))) return true;
+  const forms = [];
+  if (id && !UNIT_TOKEN[id]) {
+    forms.push(id, singularOf(id));
+    if (!id.endsWith("s")) forms.push(`${id}s`);
+    if (id === "person") forms.push("people");
+    if (id === "child") forms.push("children");
+  }
+  if (expect.unitAlso) forms.push(...expect.unitAlso);
+  if (expect.unitZh) forms.push(...expect.unitZh);
+  return forms.some((form) => containsLooseForm(raw, form));
+}
+
+function unitOk(expect, raw) {
+  if (expect.type === "money" && !hasUnit(raw, { unit: "dollar" })) return false;
+  if (expect.unit && !hasUnit(raw, expect)) return false;
+  if (Array.isArray(expect.units)) {
+    for (const part of expect.units) {
+      const spec = typeof part === "string" ? { unit: part } : part;
+      if (!hasUnit(raw, spec)) return false;
+    }
+  }
+  return true;
 }
 
 function numberOk(expect, raw) {
@@ -257,15 +527,15 @@ function textOk(expect, raw) {
 
 function yesNoOk(expect, raw) {
   const s = normalise(raw).toLowerCase();
-  const no = /(不可以|唔可以|不能|唔夠|不夠|買唔到|唔得|赶唔切|趕唔切|未夠|覆蓋唔到|差\s*[0-9一二三四五六七八九十]|no\b|cannot|can't|not enough|unable|\bshort\b)/i.test(s);
-  const yes = /(可以|夠|够|趕得切|赶得切|買到|\byes\b|\bcan\b|enough)/i.test(s);
+  const no = /(不可以|唔可以|不能|唔係|不是|唔夠|不夠|買唔到|唔得|赶唔切|趕唔切|未夠|覆蓋唔到|沒有|没有|冇|無|差\s*[0-9一二三四五六七八九十]|no\b|cannot|can't|not enough|unable|\bshort\b)/i.test(s);
+  const yes = /(可以|夠|够|趕得切|赶得切|買到|正確|正确|對|对|係|\byes\b|\bcan\b|enough)/i.test(s);
   if (expect.value === false) return no;
   if (expect.value === true) return yes && !no;
   return false;
 }
 
 function sequenceOk(expect, raw) {
-  const nums = extractNumbers(raw);
+  const nums = numbersInOrder(raw);
   const want = expect.numbers;
   if (nums.length < want.length) return false;
   // Find want as a subsequence in order, using the first occurrences.
@@ -280,7 +550,7 @@ function sequenceOk(expect, raw) {
 }
 
 function setOk(expect, raw) {
-  const nums = extractNumbers(raw);
+  const nums = numbersInOrder(raw);
   const tol = expect.tolerance ?? 1e-6;
   return expect.numbers.every((w) => nums.some((n) => Math.abs(n - w) <= tol));
 }
@@ -296,6 +566,7 @@ export function mark(expect, raw) {
 
 function matches(expect, raw) {
   if (!expect) return false;
+  if (!unitOk(expect, raw)) return false;
   switch (expect.type) {
     case "number":
       return numberOk(expect, raw);
