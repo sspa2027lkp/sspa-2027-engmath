@@ -25,6 +25,33 @@ diagramSelfTest().forEach((e) => errors.push(e));
 check("units", UNITS.length === 77, `count ${UNITS.length}`);
 check("families", TOPIC_FAMILIES.length === 22, `families ${TOPIC_FAMILIES.length}`);
 check("practice", PRACTICE.length >= 1900 && PRACTICE.length <= 2100, `practice ${PRACTICE.length}`);
+
+const DATA_UNITS = ["P2-14", "P3-12", "P4-12", "P5-13", "P6-11", "P6-12", "P6-13", "P6-14"];
+const chartWords = /棒形圖|象形圖|折線圖|圓形圖|bar chart|pictogram|tally|pie chart|broken line/i;
+for (const id of DATA_UNITS) {
+  const items = itemsForUnit(id);
+  const drawn = items.filter((item) => item.diagramId);
+  check(id + "-diagrams", drawn.length === items.length, `${drawn.length}/${items.length} have a diagram`);
+  for (const item of items) {
+    const helper = DIAGRAM_HELPERS[item.diagramId];
+    check(item.id, typeof helper === "function", `missing helper ${item.diagramId}`);
+    if (typeof helper !== "function") continue;
+    try {
+      const svg = helper(item.params);
+      check(item.id + "-svg", String(svg).includes("<svg"), "diagram did not return svg");
+    } catch (error) {
+      check(item.id, false, error.message);
+    }
+  }
+}
+const p3q1 = itemsForUnit("P3-12").find((item) => item.id === "P3-12-Q1");
+const p3svg = DIAGRAM_HELPERS[p3q1.diagramId](p3q1.params);
+check("P3-12-Q1-scale", p3svg.includes("1 square = 2") && p3svg.includes('data-squares="4"') && p3svg.includes('data-bar="Red"'), "3D1 bar is not 4 squares of 2 books");
+for (const item of PRACTICE) {
+  if (DATA_UNITS.some((id) => item.id.startsWith(id))) continue;
+  const blob = `${item.q || ""} ${item.q_zh || ""}`;
+  if (chartWords.test(blob)) check(item.id + "-chart", Boolean(item.diagramId), "mentions a chart without a diagram");
+}
 for (const unit of UNITS) {
   const n = itemsForUnit(unit.id).length;
   check(unit.id, n >= 5 + extraQuota(unit.grade), `only ${n} items`);
@@ -71,6 +98,14 @@ check("term-rect", termStrand("rectangle") === "Shape & Space", "shape colour");
 const same = teachHtml("The 周界 and the area.");
 check("term-same", same.includes("term-measures") && same.split("term-measures").length === 3, "周界 and area share a colour");
 check("blurb", !blob.includes("A teaching and practice book for the 2017 Hong Kong primary mathematics curriculum. Work the question first."), "intro blurb");
+
+const p3Unit = UNITS.find((unit) => unit.id === "P3-12");
+const p3Items = itemsForUnit("P3-12");
+const p3Blocks = unitExportBlocks(p3Unit, p3Items, { bilingual: true, mode: "student" });
+const p3Cut = p3Blocks.findIndex((block) => block.marker === "worksheet");
+check("p3-lesson-svg", p3Blocks.slice(0, p3Cut).some((block) => block.type === "svg" && String(block.svg).includes("<svg")), "3D1 lesson diagram missing from notes");
+check("p3-sheet-svg", p3Blocks.slice(p3Cut + 1).filter((block) => block.type === "svg").length === p3Items.length, "3D1 worksheet is missing a chart");
+check("p3-sheet-clean", !p3Blocks.slice(p3Cut + 1).some((block) => /Official answer|The answer is|答案係/.test(block.text || "")), "answers on the 3D1 worksheet");
 
 const exportUnit = UNITS.find((unit) => unit.id === "P1-01");
 const exportItems = itemsForUnit("P1-01");

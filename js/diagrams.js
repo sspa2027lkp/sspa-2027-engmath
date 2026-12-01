@@ -344,23 +344,26 @@ export function barGeometry(params) {
 }
 
 export function drawBarChart(params) {
-  const g = barGeometry(params);
+  const maxSquares = Math.max(1, ...params.bars.map((b) => b.display / params.scale));
+  const square = params.square ?? Math.max(14, Math.min(26, Math.floor(220 / maxSquares)));
+  const g = barGeometry({ ...params, square });
   const base = 280;
   const gap = 78;
   let body = "";
+  if (params.title) body += `<text x="24" y="22" font-size="15" font-weight="700">${esc(params.title)}</text>`;
   params.bars.forEach((b, i) => {
-    const h = g.heights[i];
     const x = 70 + i * gap;
     const squares = b.display / params.scale;
     for (let s = 0; s < squares; s++) {
       const yy = base - (s + 1) * g.square;
       const fill = i % 2 === 0 ? "{{H1}}" : "{{H4}}";
-      body += `<rect x="${x}" y="${fmt(yy)}" width="46" height="${g.square}" fill="${fill}" stroke="${navy}" ${ST}/>`;
+      body += `<rect x="${x}" y="${fmt(yy)}" width="46" height="${fmt(g.square)}" fill="${fill}" stroke="${navy}" ${ST} data-squares="${squares}" data-bar="${esc(b.name)}"/>`;
     }
     body += `<text x="${x + 23}" y="${base + 22}" text-anchor="middle" font-size="14">${esc(b.name)}</text>`;
   });
   body += `<line x1="50" y1="${base}" x2="${70 + params.bars.length * gap}" y2="${base}" stroke="${navy}" ${ST}/>`;
-  body += `<text x="24" y="24" font-size="16">1 square = ${params.scale} ${esc(params.unit || "")}</text>`;
+  const keyY = params.title ? 44 : 24;
+  body += `<text x="24" y="${keyY}" font-size="16">1 square = ${params.scale} ${esc(params.unit || "")}</text>`;
   if (params.exact) {
     let ty = 24;
     body += `<text x="430" y="${ty}" font-weight="700">Exact counts <tspan class="zh">準確數</tspan></text>`;
@@ -369,7 +372,29 @@ export function drawBarChart(params) {
       body += `<text x="430" y="${ty}" font-size="16">${esc(b.name)}: ${b.exact}</text>`;
     });
   }
-  return wrap(640, 340, body, "Bar chart made of equal squares, with a scale.");
+  if (params.aside) body += `<text x="24" y="328" font-size="15">${esc(params.aside)}</text>`;
+  return wrap(640, params.aside ? 352 : 340, body, "Bar chart made of equal squares, with a scale.");
+}
+
+export function drawHorizontalBars(params) {
+  const maxSquares = Math.max(1, ...params.bars.map((b) => b.display / params.scale));
+  const square = params.square ?? Math.max(16, Math.min(28, Math.floor(360 / maxSquares)));
+  const left = 120;
+  let body = "";
+  if (params.title) body += `<text x="20" y="24" font-size="15" font-weight="700">${esc(params.title)}</text>`;
+  body += `<text x="20" y="${params.title ? 48 : 28}" font-size="16">1 square = ${params.scale} ${esc(params.unit || "")}</text>`;
+  params.bars.forEach((b, i) => {
+    const y = (params.title ? 64 : 44) + i * 48;
+    const squares = b.display / params.scale;
+    body += `<text x="16" y="${y + 22}" font-size="14">${esc(b.name)}</text>`;
+    for (let s = 0; s < squares; s++) {
+      const fill = i % 2 === 0 ? "{{H1}}" : "{{H3}}";
+      body += `<rect x="${left + s * square}" y="${y}" width="${fmt(square)}" height="30" fill="${fill}" stroke="${navy}" ${ST} data-squares="${squares}" data-bar="${esc(b.name)}"/>`;
+    }
+  });
+  const height = (params.title ? 80 : 60) + params.bars.length * 48;
+  if (params.aside) body += `<text x="20" y="${height - 8}" font-size="15">${esc(params.aside)}</text>`;
+  return wrap(left + maxSquares * square + 36, height + (params.aside ? 16 : 0), body, "Horizontal bar chart. 1 square uses the printed scale.");
 }
 
 export function drawClubDay(params) {
@@ -404,19 +429,35 @@ export function drawClubDay(params) {
   return wrap(640, 360, body, "Bar chart, exact table, and minibus note.");
 }
 
+function pictogramSymbol(shape, x, y, hatch, struck) {
+  const pip = struck ? `data-pip="0"` : `data-pip="1"`;
+  let body = "";
+  if (shape === "square") body = `<rect x="${x - 10}" y="${y - 10}" width="20" height="20" fill="${hatch}" stroke="${navy}" ${ST} ${pip}/>`;
+  else if (shape === "triangle") body = `<polygon points="${x},${y - 12} ${x - 11},${y + 8} ${x + 11},${y + 8}" fill="${hatch}" stroke="${navy}" ${ST} ${pip}/>`;
+  else body = `<circle cx="${x}" cy="${y}" r="10" fill="${hatch}" stroke="${navy}" ${ST} ${pip}/>`;
+  if (struck) body += `<line x1="${x - 12}" y1="${y - 12}" x2="${x + 12}" y2="${y + 12}" stroke="${red}" ${ST}/>`;
+  return body;
+}
+
 export function drawPictogram(params) {
+  const shapes = ["circle", "square", "triangle"];
+  const hatches = ["{{H1}}", "{{H2}}", "{{H3}}"];
   let body = `<text x="20" y="28" font-size="16">${esc(params.key || "Each picture stands for 1.")}</text>`;
-  let count = 0;
+  if (params.rejectedKey != null) {
+    body += `<text x="420" y="28" font-size="16">${esc(params.rejectedKey)}</text>`;
+    body += `<line x1="414" y1="22" x2="520" y2="32" stroke="${red}" ${ST}/>`;
+  }
   params.rows.forEach((row, r) => {
-    const y = 64 + r * 42;
+    const y = 72 + r * 46;
     body += `<text x="20" y="${y}" font-size="16">${esc(row.name)}</text>`;
     for (let i = 0; i < row.count; i++) {
-      const x = 140 + i * 28;
-      body += `<circle cx="${x}" cy="${y - 6}" r="10" fill="${r % 2 ? "{{H2}}" : "{{H1}}"}" stroke="${navy}" ${ST} data-pip="1"/>`;
-      count += 1;
+      const x = 150 + i * 28;
+      body += pictogramSymbol(shapes[r % 3], x, y - 6, hatches[r % 3], Boolean(row.struck));
     }
+    if (row.struck) body += `<text x="${150 + row.count * 28 + 8}" y="${y}" font-size="14">erased</text>`;
   });
-  return wrap(140 + Math.max(...params.rows.map((r) => r.count)) * 28 + 30, 80 + params.rows.length * 42, body, "Pictogram. Each picture stands for one.");
+  const widest = Math.max(...params.rows.map((r) => r.count));
+  return wrap(Math.max(560, 150 + widest * 28 + 90), 88 + params.rows.length * 46, body, "Pictogram. Count the pictures and use the key.");
 }
 
 export function piePoint(cx, cy, r, degFrom12) {
@@ -442,6 +483,9 @@ export function drawPie(params) {
     angle = a1;
   });
   body += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${navy}" ${ST}/>`;
+  if (params.caption) body += `<text x="20" y="28" font-size="16">${esc(params.caption)}</text>`;
+  const sum = params.sectors.reduce((s, sector) => s + sector.angle, 0);
+  if (Math.abs(sum - 360) > 0.01) throw new Error(`pie angles sum to ${sum}`);
   return wrap(420, 340, body, "Pie chart. Sector labels are printed on the slices.");
 }
 
@@ -969,6 +1013,151 @@ export function drawCompoundBars(params) {
   return wrap(80 + groups.length * 110 + 40, 310, body, "Compound bar chart. The key names each series.");
 }
 
+export function drawTally(params) {
+  const groups = params.groups || 0;
+  const pairs = params.pairs || 0;
+  const extra = params.extra || 0;
+  const total = groups * 5 + pairs * 2 + extra;
+  let x = 28;
+  const y = 58;
+  let body = `<text x="20" y="28" font-size="16" data-tally="${total}">${esc(params.title || "Tally")}</text>`;
+  for (let g = 0; g < groups; g++) {
+    for (let i = 0; i < 4; i++) {
+      const xx = x + i * 10;
+      body += `<line x1="${xx}" y1="${y}" x2="${xx}" y2="${y + 46}" stroke="${navy}" ${ST}/>`;
+    }
+    body += `<line x1="${x - 4}" y1="${y + 42}" x2="${x + 34}" y2="${y + 6}" stroke="${red}" ${ST}/>`;
+    body += `<text x="${x + 14}" y="${y + 70}" text-anchor="middle" font-size="18">正</text>`;
+    x += 62;
+  }
+  for (let p = 0; p < pairs; p++) {
+    body += `<line x1="${x}" y1="${y + 6}" x2="${x + 28}" y2="${y + 6}" stroke="${navy}" ${ST}/>`;
+    body += `<line x1="${x + 14}" y1="${y + 6}" x2="${x + 14}" y2="${y + 46}" stroke="${teal}" ${ST}/>`;
+    body += `<text x="${x + 14}" y="${y + 70}" text-anchor="middle" font-size="18">丅</text>`;
+    x += 48;
+  }
+  for (let e = 0; e < extra; e++) {
+    body += `<line x1="${x}" y1="${y}" x2="${x}" y2="${y + 46}" stroke="${teal}" ${ST}/>`;
+    x += 16;
+  }
+  body += `<text x="20" y="${y + 96}" font-size="14">正 = 5, 丅 = 2</text>`;
+  return wrap(Math.max(280, x + 24), y + 116, body, "Tally chart. One 正 is five and 丅 is two.");
+}
+
+export function drawTable(params) {
+  const headers = params.headers || [];
+  const rows = params.rows || [];
+  const strike = new Set(params.strikeRows || []);
+  const cols = Math.max(headers.length, ...rows.map((row) => row.length));
+  const cw = params.colWidth || 150;
+  const rh = 36;
+  const x0 = 16;
+  const y0 = params.title ? 48 : 16;
+  let body = params.title ? `<text x="16" y="28" font-size="16" font-weight="700">${esc(params.title)}</text>` : "";
+  for (let c = 0; c < cols; c++) {
+    body += `<rect x="${x0 + c * cw}" y="${y0}" width="${cw}" height="${rh}" fill="{{H4}}" stroke="${navy}" ${ST}/>`;
+    body += `<text x="${x0 + c * cw + 10}" y="${y0 + 24}" font-size="15" font-weight="700">${esc(headers[c] || "")}</text>`;
+  }
+  rows.forEach((row, r) => {
+    const y = y0 + (r + 1) * rh;
+    for (let c = 0; c < cols; c++) {
+      body += `<rect x="${x0 + c * cw}" y="${y}" width="${cw}" height="${rh}" fill="#fff" stroke="${navy}" ${ST}/>`;
+      body += `<text x="${x0 + c * cw + 10}" y="${y + 24}" font-size="16">${esc(row[c] ?? "")}</text>`;
+    }
+    if (strike.has(r)) {
+      body += `<line x1="${x0 + 6}" y1="${y + rh / 2}" x2="${x0 + cols * cw - 6}" y2="${y + rh / 2}" stroke="${red}" ${ST}/>`;
+    }
+  });
+  return wrap(x0 * 2 + cols * cw, y0 + (rows.length + 1) * rh + 20, body, params.title || "Table");
+}
+
+export function drawValueLine(params) {
+  const labels = params.labels;
+  const values = params.values;
+  if (!labels || labels.length !== values.length || labels.length < 2) throw new Error("broken line needs matching labels");
+  const yMin = params.yMin ?? 0;
+  const yMax = params.yMax;
+  const yStep = params.yStep;
+  if (!(yMax > yMin) || !(yStep > 0)) throw new Error("broken line scale");
+  values.forEach((value) => {
+    if (value < yMin - 1e-9 || value > yMax + 1e-9) throw new Error(`line value ${value} is off the axis`);
+  });
+  const left = 72;
+  const right = left + Math.max(labels.length - 1, 1) * 100;
+  const top = 40;
+  const bottom = 250;
+  const xOf = (i) => left + (i / (labels.length - 1)) * (right - left);
+  const yOf = (v) => bottom - ((v - yMin) / (yMax - yMin)) * (bottom - top);
+  let body = params.title ? `<text x="${(left + right) / 2}" y="22" text-anchor="middle" font-size="15">${esc(params.title)}</text>` : "";
+  body += `<text x="12" y="34" font-size="14">${esc(params.yUnit || "")}</text>`;
+  const steps = Math.round((yMax - yMin) / yStep);
+  for (let i = 0; i <= steps; i++) {
+    const yv = Math.round((yMin + i * yStep) * 1000) / 1000;
+    const y = yOf(yv);
+    body += `<line x1="${left}" y1="${fmt(y)}" x2="${right}" y2="${fmt(y)}" stroke="${teal}" ${ST}/>`;
+    body += `<text x="${left - 8}" y="${fmt(y + 4)}" text-anchor="end" font-size="13">${fmt(yv)}</text>`;
+  }
+  labels.forEach((label, i) => {
+    const x = xOf(i);
+    body += `<line x1="${fmt(x)}" y1="${top}" x2="${fmt(x)}" y2="${bottom}" stroke="${teal}" ${ST}/>`;
+    body += `<text x="${fmt(x)}" y="${bottom + 22}" text-anchor="middle" font-size="13">${esc(label)}</text>`;
+  });
+  const poly = values.map((value, i) => `${fmt(xOf(i))},${fmt(yOf(value))}`).join(" ");
+  body += `<polyline points="${poly}" fill="none" stroke="${navy}" stroke-width="2.5" vector-effect="non-scaling-stroke"/>`;
+  values.forEach((value, i) => {
+    body += `<circle cx="${fmt(xOf(i))}" cy="${fmt(yOf(value))}" r="5" fill="${red}" stroke="${navy}" stroke-width="1.25" data-line-value="${value}"/>`;
+    if (params.notes && params.notes[i]) {
+      body += `<text x="${fmt(xOf(i))}" y="${fmt(yOf(value) - 12)}" text-anchor="middle" font-size="12">${esc(params.notes[i])}</text>`;
+    }
+  });
+  return wrap(right + 36, bottom + 44, body, params.title || "Broken line graph");
+}
+
+export function drawAxisBars(params) {
+  const yMin = params.yMin;
+  const yMax = params.yMax;
+  const bars = params.bars;
+  if (!(yMax > yMin)) throw new Error("axis bar scale");
+  bars.forEach((bar) => {
+    if (bar.value < yMin || bar.value > yMax) throw new Error(`axis bar ${bar.value} is off the scale`);
+  });
+  const left = 78;
+  const base = 260;
+  const plotH = 200;
+  const yOf = (v) => base - ((v - yMin) / (yMax - yMin)) * plotH;
+  let body = `<text x="16" y="24" font-size="15">${esc(params.title || "")}</text>`;
+  if (yMin > 0) {
+    body += `<text x="16" y="46" font-size="14">Scale starts at ${fmt(yMin)}, not at 0.</text>`;
+    body += `<polyline points="${left - 8},${base - 6} ${left + 6},${base - 14} ${left - 8},${base - 22} ${left + 6},${base - 30}" fill="none" stroke="${red}" ${ST}/>`;
+  }
+  const ticks = [...new Set([yMin, yMax, ...bars.map((bar) => bar.value)])].sort((a, b) => a - b);
+  ticks.forEach((tick) => {
+    const y = yOf(tick);
+    body += `<line x1="${left}" y1="${fmt(y)}" x2="${left + bars.length * 90 + 20}" y2="${fmt(y)}" stroke="${teal}" ${ST}/>`;
+    body += `<text x="${left - 8}" y="${fmt(y + 4)}" text-anchor="end" font-size="13">${fmt(tick)}</text>`;
+  });
+  body += `<line x1="${left}" y1="${fmt(yOf(yMax))}" x2="${left}" y2="${base}" stroke="${navy}" ${ST}/>`;
+  bars.forEach((bar, i) => {
+    const x = left + 28 + i * 90;
+    const y = yOf(bar.value);
+    const h = base - y;
+    body += `<rect x="${x}" y="${fmt(y)}" width="48" height="${fmt(Math.max(h, 0))}" fill="${i % 2 ? "{{H2}}" : "{{H1}}"}" stroke="${navy}" ${ST} data-axis-value="${bar.value}"/>`;
+    body += `<text x="${x + 24}" y="${base + 22}" text-anchor="middle" font-size="14">${esc(bar.name)}</text>`;
+  });
+  body += `<text x="16" y="${base + 48}" font-size="14">${esc(params.unit || "")}</text>`;
+  return wrap(left + bars.length * 90 + 60, base + 70, body, "Bar chart with a numbered axis.");
+}
+
+export function drawScaledPictures(params) {
+  const amount = params.amount;
+  let body = `<text x="20" y="28" font-size="16">Each ordinary picture stands for ${esc(amount)} ${esc(params.unit || "pupils")}.</text>`;
+  body += `<rect x="40" y="120" width="48" height="48" fill="{{H1}}" stroke="${navy}" ${ST}/>`;
+  body += `<text x="64" y="190" text-anchor="middle" font-size="14">first</text>`;
+  body += `<rect x="220" y="72" width="96" height="96" fill="{{H2}}" stroke="${navy}" ${ST}/>`;
+  body += `<text x="268" y="190" text-anchor="middle" font-size="14">twice as tall and twice as wide</text>`;
+  return wrap(520, 220, body, "Two pictures. The second is twice as tall and twice as wide.");
+}
+
 export function drawCounters(params) {
   const cols = params.cols ?? 5;
   const total = params.total;
@@ -1016,6 +1205,12 @@ export const DIAGRAM_HELPERS = {
   drawNumberLine,
   drawSolids,
   drawCompoundBars,
+  drawHorizontalBars,
+  drawTally,
+  drawTable,
+  drawValueLine,
+  drawAxisBars,
+  drawScaledPictures,
   drawCounters,
 };
 
@@ -1136,6 +1331,40 @@ export function diagramSelfTest() {
     ],
   });
   check("picto", pic.split('data-pip="1"').length - 1 === 6, "one-to-one pictures");
+
+  const tally = drawTally({ groups: 2, pairs: 1, extra: 1 });
+  check("tally", tally.includes('data-tally="13"') && tally.includes("正"), "tally total");
+  const table = drawTable({
+    title: "Marks",
+    headers: ["Paper", "Mark"],
+    rows: [["1", "4"], ["2", "8"], ["Cancelled", "20"]],
+    strikeRows: [2],
+  });
+  check("table", table.includes("Cancelled") && table.includes("20") && table.includes("<line"), "table cells");
+  const line = drawValueLine({
+    title: "Distance",
+    yUnit: "km",
+    labels: ["A", "B", "C"],
+    values: [4, 4, 10],
+    yMin: 0,
+    yMax: 10,
+    yStep: 2,
+  });
+  check("line", line.includes('data-line-value="4"') && line.includes('data-line-value="10"'), "line points");
+  const axis = drawAxisBars({
+    title: "Counts",
+    yMin: 40,
+    yMax: 60,
+    unit: "people",
+    bars: [{ name: "Low", value: 48 }, { name: "High", value: 56 }],
+  });
+  check("axis", axis.includes('data-axis-value="48"') && axis.includes("not at 0"), "broken scale");
+  const wide = drawHorizontalBars({
+    scale: 2,
+    unit: "books",
+    bars: [{ name: "Red", exact: 8, display: 8 }],
+  });
+  check("horizontal", wide.includes('data-squares="4"'), "horizontal squares");
 
   return errors;
 }
