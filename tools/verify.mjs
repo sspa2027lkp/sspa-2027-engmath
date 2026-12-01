@@ -1,0 +1,144 @@
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { PRACTICE, itemsForUnit } from "../js/bank.js";
+import { UNITS } from "../js/units.js";
+import { DICTIONARY, TOPIC_FAMILIES, STRAND_META } from "../js/meta.js";
+import { ELITE_PROBLEMS } from "../js/elite.js";
+import { diagramSelfTest, DIAGRAM_HELPERS, clockAngles, angDist, quarterGeometry, travelLayout, lShapeGeometry } from "../js/diagrams.js";
+import { mark } from "../js/mark.js";
+import { faceHtml } from "../js/render.js";
+import {
+  circumference, circleArea, triangleArea, packCubes, lShapePerimeter, lShapeArea,
+  roundOff, percentOf, increasedBy, decreasedBy, evalMath,
+} from "../js/maths.js";
+
+const errors = [];
+const check = (name, cond, msg) => { if (!cond) errors.push(`${name}: ${msg}`); };
+
+diagramSelfTest().forEach((e) => errors.push(e));
+
+check("units", UNITS.length === 77, `count ${UNITS.length}`);
+check("families", TOPIC_FAMILIES.length === 22, `families ${TOPIC_FAMILIES.length}`);
+check("practice", PRACTICE.length >= 154 + 12, `practice ${PRACTICE.length}`);
+for (const unit of UNITS) {
+  const n = itemsForUnit(unit.id).length;
+  check(unit.id, n >= 5, `only ${n} items`);
+  check(unit.id + "-grades", Array.isArray(unit.cpa) || typeof unit.cpa === "string", "cpa");
+}
+for (const entry of DICTIONARY) {
+  check(entry.en, Array.isArray(entry.grades) && entry.grades.every((g) => Number.isInteger(g)), "grades array");
+}
+
+const counts = { 1: 12, 2: 14, 3: 12, 4: 12, 5: 13, 6: 14 };
+for (const [grade, n] of Object.entries(counts)) {
+  check("grade" + grade, UNITS.filter((u) => u.grade === Number(grade)).length === n, "unit count");
+}
+
+function walk(dir, out = []) {
+  for (const name of readdirSync(dir)) {
+    if (name === "node_modules" || name === ".git") continue;
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) walk(path, out);
+    else out.push(path);
+  }
+  return out;
+}
+const files = walk(new URL("..", import.meta.url).pathname);
+const blob = files.filter((f) => !f.includes("/tools/verify.mjs")).map((f) => readFileSync(f, "utf8")).join("\n");
+check("isolation", !/sspa-2027-34/.test(blob), "cross-site reference");
+check("key", !/AIza[0-9A-Za-z_-]{20,}/.test(blob), "hardcoded key");
+check("storage", !/localStorage\.(get|set|remove)Item\(\s*["'](?!engmath_)/.test(blob), "foreign localStorage key");
+
+const hidden = faceHtml(PRACTICE[0], { revealed: false });
+check("hidden", !hidden.includes(PRACTICE[0].interview.slice(0, 40)), "answer visible before submit");
+check("no-peek", !/show answer|peek|toggle mark/i.test(hidden), "peek control");
+const shown = faceHtml(PRACTICE[0], { revealed: true, attempt: { submitted: true, ok: true, studentAnswer: "1" } });
+check("shown", shown.includes(PRACTICE[0].interview.slice(0, 40)), "answer missing after submit");
+
+const markCases = [
+  [{ type: "number", value: 7 }, "7 cm", true],
+  [{ type: "number", value: 7 }, "七厘米", true],
+  [{ type: "money", value: 10 }, "$10.00", true],
+  [{ type: "money", value: 10 }, "10", true],
+  [{ type: "money", value: 3 }, "$4", false],
+  [{ type: "fraction", num: 7, den: 20, lowest: true }, "7/20", true],
+  [{ type: "fraction", num: 7, den: 20, lowest: true }, "35/100", false],
+  [{ type: "fraction", num: 1, den: 2, lowest: false }, "2/4", true],
+  [{ type: "fraction", num: 20, den: 3, lowest: false }, "6 2/3", true],
+  [{ type: "percent", value: 20 }, "20%", true],
+  [{ type: "percent", value: 20 }, "百分之二十", true],
+  [{ type: "time", h24: 15, minute: 45 }, "3:45 p.m.", true],
+  [{ type: "time", h24: 15, minute: 45 }, "3:45 a.m.", false],
+  [{ type: "time", h24: 16, minute: 20 }, "4:20", true],
+  [{ type: "yesno", value: false }, "cannot buy", true],
+  [{ type: "yesno", value: false }, "yes", false],
+  [{ type: "sequence", numbers: [8, 3] }, "8 full, 3 left", true],
+  [{ type: "sequence", numbers: [8, 3] }, "3 full, 8 left", false],
+  [{ type: "labelled", pairs: [{ value: 2, near: ["east"] }, { value: 2, near: ["north"] }] }, "2 squares east and 2 squares north", true],
+  [{ type: "labelled", pairs: [{ value: 2, near: ["east"] }, { value: 2, near: ["north"] }] }, "3 squares east and 2 squares north", false],
+];
+for (const [expect, raw, ok] of markCases) {
+  check("mark " + raw, mark(expect, raw).ok === ok, `expected ${ok}`);
+}
+
+check("empty", mark({ type: "number", value: 1 }, "  ").empty === true, "blank");
+
+check("circ", circumference(14) === 88, "88");
+check("area", circleArea(14) === 616, "616");
+check("quarter", circleArea(14) / 4 === 154, "154");
+check("square", 14 * 14 === 196, "196");
+check("segment", circleArea(14) / 4 - triangleArea(14, 14) === 56, "56");
+check("not112", circleArea(14) / 4 - triangleArea(14, 14) !== 112, "segment is not 112");
+const peri = lShapePerimeter(10, 8, 4, 3);
+check("peri", peri.sum === 36 && peri.sum === peri.rectangle, "36");
+check("larea", lShapeArea(10, 8, 4, 3) === 68, "68");
+check("tri", triangleArea(9, 10) === 45 && 160 - 45 === 115, "triangle");
+const pack = packCubes(20, 15, 12, 4);
+check("pack", pack.count === 45 && pack.wasted === 720 && Math.floor(3600 / 64) !== 45, "packing");
+check("round", roundOff(86, 10) === 90 && roundOff(54, 10) === 50 && roundOff(95, 10) === 100, "bars");
+check("pct", percentOf(30, 50) === 60 && increasedBy(50, 10) === 55 && decreasedBy(24, 10) === 21.6, "percent");
+check("expr", evalMath("4+6*3") === 22 && evalMath("(18+6)/3-2") === 6, "order");
+
+const e1 = ELITE_PROBLEMS.find((p) => p.id === "P6-E1");
+check("e1a", e1.parts[0].answer.includes("88") && e1.parts[0].answer.includes("22"), "locked a");
+check("e1b", e1.parts[1].answer.includes("154") && e1.parts[1].answer.includes("196"), "locked b");
+check("e1c", e1.parts[2].answer.includes("56") && !e1.parts[2].answer.includes("112"), "locked c");
+check("e1interview", e1.parts[2].interview.includes("112") && e1.parts[2].interview.includes("56"), "warns and locks");
+const qsvg = DIAGRAM_HELPERS.drawQuarterSegment({ side: 14 });
+check("qsvg", qsvg.includes(String(quarterGeometry({ side: 14 }).r)) && !qsvg.includes("112") && !qsvg.includes(">56<"), "figure");
+const hand = clockAngles(3, 45);
+check("345", angDist(hand.hour, 120) < angDist(hand.hour, 90), "hour drift");
+const travel = travelLayout({
+  x0: [10, 0], x1: [13, 0], y0: 0, y1: 60,
+  points: [["10:00", 0], ["11:00", 18], ["11:30", 18], ["13:00", 54]],
+});
+check("rest", travel.pts[1].y === travel.pts[2].y && travel.pts[1].dist === 18 && travel.pts[3].dist === 54, "travel");
+const lsvg = DIAGRAM_HELPERS.drawLShape({ w: 10, h: 8, cutW: 4, cutH: 3 });
+check("l-infer", !lsvg.includes(">6 cm<") && !lsvg.includes(">5 cm<"), "inferred sides hidden");
+check("l-given", lsvg.includes(">10 cm<") && lsvg.includes(">8 cm<"), "given sides shown");
+
+const p1 = ELITE_PROBLEMS.find((p) => p.id === "P1-E1");
+check("coins", p1.parts[0].answer.includes("10") && p1.parts[1].answer.includes("7") && p1.parts[2].answer.includes("3"), "P1-E1");
+const coinSvg = DIAGRAM_HELPERS.drawCoins(p1.params);
+check("coin-total", !/total|altogether|\$10\.00/i.test(coinSvg), "coin total hidden");
+check("coin-given", coinSvg.includes("$5") && coinSvg.includes("was $4.00 yesterday"), "board");
+
+for (const item of PRACTICE) {
+  const q = `${item.q} ${item.q_zh}`;
+  if (item.grade < 6) check(item.id, !/%|百分數|百分之/.test(q), "percent before P6");
+  if (item.grade < 6 && item.unitId !== "P5-06") check(item.id + "pi", !/22\/7|圓周率公式/.test(q), "pi early");
+  if (item.grade === 1) check(item.id + "change", !/找贖/.test(q), "change in P1");
+  check(item.id + "term", !/周長|trapezoid|最大公約數|平面展開圖/.test(q), "non-HK term");
+}
+
+const p6e1face = faceHtml({ ...e1.parts[2], q: e1.parts[2].q, q_zh: e1.parts[2].q_zh, interview: e1.parts[2].interview, answer: e1.parts[2].answer, answer_zh: e1.parts[2].answer_zh, solution: e1.parts[2].solution, solution_zh: e1.parts[2].solution_zh }, { revealed: false });
+check("elite-hidden", !p6e1face.includes("56 cm") && !p6e1face.includes("112"), "elite answer hidden");
+
+check("strands", Object.values(STRAND_META).every((s) => /^#[0-9a-f]{6}$/i.test(s.token)), "tokens");
+
+if (errors.length) {
+  console.error(errors.join("\n"));
+  process.exit(1);
+}
+console.log(`OK ${PRACTICE.length} practice items, ${ELITE_PROBLEMS.length} high-challenge problems, ${UNITS.length} units`);

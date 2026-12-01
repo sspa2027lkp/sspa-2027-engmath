@@ -1,0 +1,68 @@
+/** Question faces. Official answers are omitted until the attempt is in. */
+
+import { DIAGRAM_HELPERS } from "./diagrams.js";
+import { esc } from "./diagrams.js";
+
+export function diagramHtml(item) {
+  if (!item.diagramId) return "";
+  const helper = DIAGRAM_HELPERS[item.diagramId];
+  if (!helper) return `<p class="gap">Diagram ${esc(item.diagramId)} is missing.</p>`;
+  return `<div class="figure">${helper(item.params || {})}</div>`;
+}
+
+export function faceHtml(item, opts) {
+  const revealed = Boolean(opts.revealed);
+  const key = opts.key || item.id;
+  const attempt = opts.attempt;
+  const tierLabel = item.source === "spec-illustrative"
+    ? "Illustrative example"
+    : item.tier === 1 ? "Core fluency" : item.tier === 2 ? "Applied challenge" : "Further practice";
+  let html = `<article class="q" data-key="${esc(key)}">`;
+  html += `<p class="kicker">${esc(tierLabel)} · ${esc(item.cpa || "")}</p>`;
+  html += `<div class="stem"><p class="en">${esc(item.q)}</p><p class="zh">${esc(item.q_zh)}</p></div>`;
+  html += diagramHtml(item);
+  if (!revealed) {
+    html += `<form class="attempt" data-key="${esc(key)}">
+      <label>Your answer 你的答案
+        <textarea name="answer" rows="2" required placeholder="Write your answer first"></textarea>
+      </label>
+      <div class="row">
+        <button type="submit">Submit</button>
+        <label class="file">Photo of working
+          <input type="file" accept="image/*" data-photo="${esc(key)}"/>
+        </label>
+      </div>
+      <p class="hint">Submit your own answer first. The official answer and the interview appear together after that.</p>
+    </form>`;
+  } else {
+    const mark = attempt && attempt.submitted
+      ? `<p class="mark ${attempt.ok ? "ok" : "no"}">${attempt.ok ? "Marked correct." : "Not the same as the official answer."} You wrote: ${esc(attempt.studentAnswer)}</p>`
+      : `<p class="mark teacher">Shown with teacher tools.</p>`;
+    html += mark;
+    html += `<div class="official">
+      <h4>Official answer 官方答案</h4>
+      <p class="en">${esc(item.answer)}</p>
+      <p class="zh">${esc(item.answer_zh)}</p>
+      <h4>Interview 講解</h4>
+      <p class="en">${esc(item.interview)}</p>
+      <p class="zh">${esc(item.interview_zh)}</p>
+      <h4>Working 算式</h4>
+      <ol>${(item.solution || []).map((step, i) => `<li><span class="en">${esc(step)}</span><span class="zh">${esc((item.solution_zh || [])[i] || "")}</span></li>`).join("")}</ol>
+    </div>`;
+  }
+  html += `</article>`;
+  return html;
+}
+
+export function partFaceHtml(problem, part, opts) {
+  return faceHtml({
+    ...part,
+    id: `${problem.id}#${part.id}`,
+    q: `(${part.id}) ${part.q}`,
+    q_zh: `（${part.id}）${part.q_zh}`,
+    cpa: Array.isArray(problem.cpa) ? problem.cpa.join(", ") : problem.cpa,
+    tier: 3,
+    source: "elite",
+    diagramId: null,
+  }, { ...opts, key: `${problem.id}#${part.id}` });
+}
