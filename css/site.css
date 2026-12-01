@@ -78,6 +78,14 @@ th { background: #eef2f6; }
 .q { padding: 0.9rem 1rem; margin: 0.7rem 0; }
 .kicker, .hint, .meta { color: var(--muted); font-family: "Avenir Next", "Segoe UI", sans-serif; font-size: 0.82rem; }
 .zh { font-family: "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+html[data-lang="en"] .zh { display: none !important; }
+.lang select {
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+  padding: 0.4rem 0.55rem;
+  background: white;
+  margin-left: 0.35rem;
+}
 .en { margin-bottom: 0.2rem; }
 .official { border-top: 1px solid var(--line); margin-top: 0.8rem; padding-top: 0.6rem; }
 .official h4 { margin: 0.7rem 0 0.2rem; font-size: 1rem; }

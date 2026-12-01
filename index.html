@@ -3,11 +3,16 @@
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <title>EngMath · MC Primary Mathematics P.1–P.6</title>
+  <title>Math Practice</title>
   <link rel="stylesheet" href="css/site.css"/>
   <link rel="icon" href="favicon.svg"/>
   <script>
     window.CONFIG = window.CONFIG || {};
+    try {
+      if (localStorage.getItem("engmath_language") === "en") {
+        document.documentElement.dataset.lang = "en";
+      }
+    } catch (e) {}
   </script>
 </head>
 <body>

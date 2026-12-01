@@ -23,7 +23,7 @@ export function faceHtml(item, opts) {
   html += diagramHtml(item);
   if (!revealed) {
     html += `<form class="attempt" data-key="${esc(key)}">
-      <label>Your answer 你的答案
+      <label>Your answer <span class="zh">你的答案</span>
         <textarea name="answer" rows="2" required placeholder="Write your answer first"></textarea>
       </label>
       <div class="row">
@@ -40,13 +40,13 @@ export function faceHtml(item, opts) {
       : `<p class="mark teacher">Shown with teacher tools.</p>`;
     html += mark;
     html += `<div class="official">
-      <h4>Official answer 官方答案</h4>
+      <h4>Official answer <span class="zh">官方答案</span></h4>
       <p class="en">${esc(item.answer)}</p>
       <p class="zh">${esc(item.answer_zh)}</p>
-      <h4>Interview 講解</h4>
+      <h4>Interview <span class="zh">講解</span></h4>
       <p class="en">${esc(item.interview)}</p>
       <p class="zh">${esc(item.interview_zh)}</p>
-      <h4>Working 算式</h4>
+      <h4>Working <span class="zh">算式</span></h4>
       <ol>${(item.solution || []).map((step, i) => `<li><span class="en">${esc(step)}</span><span class="zh">${esc((item.solution_zh || [])[i] || "")}</span></li>`).join("")}</ol>
     </div>`;
   }
