@@ -4,6 +4,8 @@
  * The discount counterexample in 9.1 is not included.
  */
 
+import { polishStandalone } from "./answer-units.js";
+
 function item(partial) {
   return {
     tier: 2,
@@ -115,11 +117,16 @@ export const SPEC_ITEMS = [
     q_zh: "一盒有 50 枝鉛筆，紅色有 30 枝。(i) 紅色佔幾多個百分數？(ii) 送貨之後，鉛筆數量增加了 10%。而家有幾多枝？頁邊寫住紅色鉛筆有減價，呢句唔好用。",
     answer: "(i) 60%; (ii) 55 pencils.",
     answer_zh: "(i) 60%；(ii) 55 枝。",
-    expect: { type: "all", of: [{ type: "percent", value: 60 }, { type: "number", value: 55 }] },
+    expect: { type: "all", of: [
+      { type: "percent", value: 60 },
+      { type: "number", value: 55, unit: "pencils", unitAlso: ["pencil"], unitZh: ["枝", "鉛筆", "枝鉛筆"], displayEn: "pencils", displayZh: "枝" },
+    ] },
     interview: "Part (i) asks what percentage of 50 pencils 30 red pencils are, which is an allowed 6N4 question: 30 is what percentage of 50. 30 over 50 equals 60 over 100, so 30 is 60% of 50. Part (ii) asks what happens when 50 is increased by 10%. Ten percent of 50 is 5, and 50 plus 5 is 55, so there are 55 pencils after the delivery. I ignore the note about 20% off, because discounts are not in the 2017 primary syllabus, and this question does not ask me to find a sale price.",
     interview_zh: "第(i)問係課程容許嘅「三十是五十的百分之幾」。三十除以五十等於一百份裏面嘅六十，所以三十係五十嘅百分之六十。第(ii)問係「五十增加了百分之十之後是多少」：五十嘅百分之十係五，五十加五等於五十五，所以送貨之後有五十五枝鉛筆。旁邊「八折優惠」呢句係干擾，我唔好計折扣，因為折扣唔屬二零一七年小學課程，而且呢題根本冇問折後價。",
   }),
 ];
+
+for (const item of SPEC_ITEMS) polishStandalone(item);
 
 export const SPEC_OVERLAYS = {
   "P2-06-Q1": {

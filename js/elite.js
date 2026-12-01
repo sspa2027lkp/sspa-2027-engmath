@@ -232,6 +232,9 @@ export const ELITE_PROBLEMS = [
         answer_zh: "大門以東 2 格、以北 2 格",
         expect: {
           type: "labelled",
+          unit: "squares",
+          unitAlso: ["square"],
+          unitZh: ["格"],
           pairs: [
             { value: 2, near: ["east", "東"] },
             { value: 2, near: ["north", "北"] },
@@ -260,7 +263,14 @@ export const ELITE_PROBLEMS = [
         q_zh: "35 個包，每盒裝 4 個。可以裝滿幾多盒？剩幾多個包？先寫裝滿嘅盒數。",
         answer: "8 full boxes, with 3 buns left over",
         answer_zh: "裝滿 8 盒，剩 3 個包",
-        expect: { type: "sequence", numbers: [8, 3] },
+        expect: {
+          type: "sequence",
+          numbers: [8, 3],
+          units: [
+            { unit: "boxes", unitAlso: ["box"], unitZh: ["盒"] },
+            { unit: "buns", unitAlso: ["bun"], unitZh: ["包", "個包"] },
+          ],
+        },
         interview: "There are 35 buns and they are packed 4 to a box. 4 times 8 is 32, which is the greatest multiple of 4 that does not go beyond 35, so 8 boxes can be filled completely and 3 buns are left over. I must not round up to 9 boxes: rounding up would be right if I were finding how many vehicles are needed so that everyone has a seat, but here the question asks for full boxes only. The 5 empty boxes in the shed are extra information and are not used in this part.",
         interview_zh: "一共三十五個包，每盒裝四個。四乘八係三十二，係唔超過三十五嘅最大個四嘅倍數，所以可以裝滿八盒，剩下三個包。我唔可以向上變成九盒：如果係問要幾多架車先夠晒人坐，先至要向上取整，但呢題只係問裝滿嘅盒數。儲物室嗰五個空盒係多餘資料，呢一步用唔着。",
         solution: ["4 × 8 = 32", "35 − 32 = 3"],
@@ -477,9 +487,12 @@ export const ELITE_PROBLEMS = [
         id: "a",
         q: "What is the displayed count for the club with 86 children? How many children are in the two largest clubs altogether, using the exact table?",
         q_zh: "實際有 86 人嗰組，圖上顯示幾多？用準確數表，兩組最大嘅實際人數合計幾多？",
-        answer: "Displayed 90. Exact total 181.",
-        answer_zh: "顯示 90。準確合計 181。",
-        expect: { type: "all", of: [{ type: "number", value: 90 }, { type: "number", value: 181 }] },
+        answer: "Displayed 90 children. Exact total 181 children.",
+        answer_zh: "顯示 90 人。準確合計 181 人。",
+        expect: { type: "all", of: [
+          { type: "number", value: 90, unit: "children", unitAlso: ["child"], unitZh: ["人", "小朋友"], displayEn: "children", displayZh: "人" },
+          { type: "number", value: 181, unit: "children", unitAlso: ["child"], unitZh: ["人", "小朋友"], displayEn: "children", displayZh: "人" },
+        ] },
         interview: "The bar chart uses a scale of one square for 10 children, and the data may be rounded off to fit that scale. The club that really has 86 children is displayed as 90, because 86 rounded off to the nearest 10 is 90. For the total of the two largest clubs I must use the exact table, not the rounded bars: the two largest exact counts are 95 and 86, and 95 plus 86 is 181. I must not read 86 as 8 squares without using the scale, and I must not add the rounded 90 if the question asks for the exact total.",
         interview_zh: "棒形圖嘅比例係一格代表十個小朋友，數據可以用四捨五入法嚟配合呢個比例。實際有八十六人嗰組，圖上面會顯示九十，因為八十六用四捨五入法去到最接近嘅十位就係九十。但係問兩組最大嘅實際總人數時，我要用準確數表，唔好用已經約過嘅柱：最大嘅兩個準確數係九十五同八十六，加埋係一百八十一。唔好將八十六當成八格而唔理比例，亦都唔好喺問準確總數嘅時候加咗約過嘅九十。",
         solution: ["86 → 90", "95 + 86 = 181"],
@@ -491,7 +504,7 @@ export const ELITE_PROBLEMS = [
         q_zh: "95 個小朋友，每架車坐 12 人。要幾多架車先至人人有位？",
         answer: "8 vans",
         answer_zh: "8 架車",
-        expect: { type: "number", value: 8 },
+        expect: { type: "number", value: 8, unit: "vans", unitAlso: ["van"], unitZh: ["架車", "架", "車"], displayEn: "vans", displayZh: "架車" },
         interview: "There are 95 children and each van holds 12. 12 times 7 is 84, and 95 minus 84 leaves a remainder of 11 children. Those 11 children still need seats, so one more van is required. Altogether 8 vans are needed so that everyone has a seat. I must not leave the answer as 7, because 7 vans would leave 11 children behind. This is the opposite of packing full boxes: here I round up for vehicles.",
         interview_zh: "九十五個小朋友，每架車可以坐十二人。十二乘七係八十四，九十五減八十四剩十一人。呢十一個人都要有位坐，所以仲要多一架，合共要八架車先夠晒人坐。唔可以只答七架，因為七架會剩十一個人冇位。呢題同裝滿盒剛剛相反：搵車嘅數量要向上取整。",
         solution: ["12 × 7 = 84", "remainder 11", "8 vans"],
@@ -503,7 +516,10 @@ export const ELITE_PROBLEMS = [
         q_zh: "10:00 之後，兩架小巴下次幾時一齊開？由 10:00 到 11:12，連頭連尾，綠色有幾多班？",
         answer: "10:36; 7 Green departures",
         answer_zh: "10:36；綠色 7 班",
-        expect: { type: "all", of: [{ type: "time", h24: 10, minute: 36 }, { type: "number", value: 7 }] },
+        expect: { type: "all", of: [
+          { type: "time", h24: 10, minute: 36 },
+          { type: "number", value: 7, unit: "departures", unitAlso: ["departure"], unitZh: ["班"], displayEn: "departures", displayZh: "班" },
+        ] },
         interview: "The Green minibus leaves every 12 minutes and the Blue every 18 minutes, both starting at 10:00. The first time they leave together again is after a time that is a common multiple of 12 and 18. The least common multiple of 12 and 18 is 36, so they next leave together at 10:36. I must not multiply 12 by 18 and use 216 minutes. For the Green departures from 10:00 to 11:12 inclusive, the times are 10:00, 10:12, 10:24, 10:36, 10:48, 11:00 and 11:12, which is 7 departures. If I only do 72 minutes divided by 12 and get 6, I have counted the intervals and missed the departure at the starting time. When both ends are included, the number of departures is the number of intervals plus 1.",
         interview_zh: "綠色小巴每十二分鐘一班，藍色每十八分鐘一班，兩邊都係十點開出。下一次一齊開出，要等一個十二同十八嘅公倍數咁耐。十二同十八嘅最小公倍數係三十六，所以下一次一齊開係十點三十六分。唔可以將十二乘十八當成二百一十六分鐘。由十點至十一點十二分，包埋頭尾，綠色開出嘅時間係十點、十點十二、十點二十四、十點三十六、十點四十八、十一點同十一點十二分，一共七班。如果淨係用七十二除十二得出六，就只係數咗間隔，漏咗開頭十點嗰班。包埋頭尾嘅話，班次等於間隔數目加一。",
         solution: ["LCM(12, 18) = 36", "10:00, 10:12, 10:24, 10:36, 10:48, 11:00, 11:12"],
@@ -600,8 +616,8 @@ export const ELITE_PROBLEMS = [
         q: "How many 4 cm cubes can be packed?",
         q_zh: "可以裝幾多個 4 厘米立方體？",
         answer: "45 cubes",
-        answer_zh: "45 個",
-        expect: { type: "number", value: 45 },
+        answer_zh: "45 個立方體",
+        expect: { type: "number", value: 45, unit: "cubes", unitAlso: ["cube"], unitZh: ["立方體", "個立方體", "個"], displayEn: "cubes", displayZh: "個立方體" },
         interview: "From part (a) I can fit 5 cubes along the length, 3 along the width and 3 along the height, so the number of cubes is 5 times 3 times 3, which is 45. I must not use 20 times 15 times 12 divided by 64 and then take 56, because that calculation pretends the leftover 3 centimetres can be used, and those 56 cubes would not actually fit.",
         interview_zh: "用第(a)部分嘅結果，長排五個、闊排三個、高排三個，所以立方體數量係五乘三乘三，等於四十五個。唔可以用二十乘十五乘十二再除六十四，然後取五十六，因為噉樣等於當剩低嗰三厘米都可以用；實際上方唔落五十六個。",
         solution: ["5 × 3 × 3 = 45"],
@@ -707,7 +723,10 @@ export const ELITE_PROBLEMS = [
         q_zh: "旅客休息幾多分鐘？第一段行車（10:00 到 11:00）嘅速率係幾多？",
         answer: "Rest 30 minutes; first-stage speed 18 km/h.",
         answer_zh: "休息 30 分鐘；第一段每小時 18 公里。",
-        expect: { type: "all", of: [{ type: "number", value: 30 }, { type: "number", value: 18 }] },
+        expect: { type: "all", of: [
+          { type: "number", value: 30, unit: "min", displayEn: "minutes", displayZh: "分鐘" },
+          { type: "number", value: 18, unit: "kmh", displayEn: "km/h", displayZh: "公里/小時" },
+        ] },
         interview: "I read the travel graph carefully. From 10:00 to 11:00 the distance rises from 0 to 18 kilometres, so the traveller is moving. From 11:00 to 11:30 the graph is horizontal at 18 kilometres, which means the distance is not changing, so this is a rest of 30 minutes. I must not treat the 11:30 point as a new movement. The first moving stage lasts 1 hour and covers 18 kilometres, so the speed is 18 kilometres per hour.",
         interview_zh: "我要認真睇距離－時間圖。由十點到十一點，距離由零升到十八公里，即係喺行緊。由十一點到十一點半，圖喺十八公里嗰度打橫，距離冇變，所以呢段係休息，長三十分鐘。唔好將十一點半當成又再起步。第一段行車用咗一小時，行咗十八公里，所以速率係每小時十八公里。",
         solution: ["11:30 − 11:00 = 30 min", "18 km ÷ 1 h = 18 km/h"],
@@ -719,7 +738,10 @@ export const ELITE_PROBLEMS = [
         q_zh: "由 10:00 到 13:00，包括休息，平均速率係幾多？最後一段嘅速率係幾多？",
         answer: "Average 18 km/h including the rest; last stage 24 km/h.",
         answer_zh: "連休息平均每小時 18 公里；最後一段每小時 24 公里。",
-        expect: { type: "all", of: [{ type: "number", value: 18 }, { type: "number", value: 24 }] },
+        expect: { type: "all", of: [
+          { type: "number", value: 18, unit: "kmh", displayEn: "km/h", displayZh: "公里/小時" },
+          { type: "number", value: 24, unit: "kmh", displayEn: "km/h", displayZh: "公里/小時" },
+        ] },
         interview: "The whole journey from 10:00 to 13:00 lasts 3 hours, and the final distance is 54 kilometres. Average speed including the rest is total distance divided by total time, so 54 divided by 3, which is 18 kilometres per hour. I must include the 30-minute rest in that 3 hours; I must not use only the 2 and a half hours of moving time when the question says “including the rest”. The last stage goes from 18 kilometres at 11:30 to 54 kilometres at 13:00, so the distance is 54 minus 18, which is 36 kilometres, in 1 and a half hours. 36 divided by 1.5 is 24, so the last-stage speed is 24 kilometres per hour.",
         interview_zh: "由十點到十三點成段旅程用咗三小時，最後距離係五十四公里。連休息計嘅平均速率，係總距離除以總時間，即係五十四除以三，等於每小時十八公里。題目寫明包括休息，所以三十分鐘休息都要算入呢三小時裏面，唔可以用淨係行車嘅兩個半小時。最後一段由十一點半嘅十八公里去到十三點嘅五十四公里，距離係五十四減十八，即係三十六公里，用咗一個半小時。三十六除以一點五等於二十四，所以最後一段速率係每小時二十四公里。",
         solution: ["54 ÷ 3 = 18", "36 ÷ 1.5 = 24"],
@@ -734,11 +756,11 @@ export const ELITE_PROBLEMS = [
         expect: {
           type: "all",
           of: [
-            { type: "any", of: [
+            { type: "any", unit: "ms", displayEn: "m/s", displayZh: "米/秒", of: [
               { type: "fraction", num: 20, den: 3, lowest: false },
               { type: "number", value: 20 / 3, tolerance: 0.01 },
             ] },
-            { type: "number", value: 21.6, tolerance: 0.001 },
+            { type: "number", value: 21.6, tolerance: 0.001, unit: "kmh", displayEn: "km/h", displayZh: "公里/小時" },
           ],
         },
         interview: "From part (b) the last-stage speed is 24 kilometres per hour. To change this to metres per second I use 1 kilometre per hour equals 1000 metres divided by 3600 seconds, which simplifies to 5 over 18 metres per second. So 24 times 5 over 18 is 120 over 18, which is 20 over 3 metres per second, or 6 and two-thirds metres per second. The second question is in the allowed form “decreased by 10%”: 10% of 24 is 2.4, and 24 minus 2.4 is 21.6, so the new speed would be 21.6 kilometres per hour. I must not turn this into “decreased by what percent”, which is not required in 6N4.",
@@ -749,3 +771,9 @@ export const ELITE_PROBLEMS = [
     ],
   },
 ];
+
+import { polishStandalone } from "./answer-units.js";
+
+for (const problem of ELITE_PROBLEMS) {
+  for (const part of problem.parts) polishStandalone(part);
+}

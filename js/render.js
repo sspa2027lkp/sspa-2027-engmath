@@ -25,7 +25,7 @@ export function faceHtml(item, opts) {
   if (!revealed) {
     html += `<form class="attempt" data-key="${esc(key)}">
       <label>Your answer <span class="zh">你的答案</span>
-        <textarea name="answer" rows="2" required placeholder="Write your answer first"></textarea>
+        <textarea name="answer" rows="2" required placeholder="Write the answer. Include the unit when the question has one."></textarea>
       </label>
       <div class="row">
         <button type="submit">Submit</button>
@@ -33,7 +33,7 @@ export function faceHtml(item, opts) {
           <input type="file" accept="image/*" data-photo="${esc(key)}"/>
         </label>
       </div>
-      <p class="hint">Submit your own answer first. The official answer and the interview appear together after that.</p>
+      <p class="hint">Submit your own answer first. If the question names a unit, include it. <span class="zh">題目有單位就要寫埋單位。</span> The official answer, the working and the answer statement appear together after you submit.</p>
     </form>`;
   } else {
     const mark = attempt && attempt.submitted
@@ -44,6 +44,9 @@ export function faceHtml(item, opts) {
       <h4>Official answer <span class="zh">官方答案</span></h4>
       <p class="en">${teachHtml(item.answer)}</p>
       <p class="zh">${teachHtml(item.answer_zh)}</p>
+      ${item.statement ? `<h4>Answer statement <span class="zh">答句</span></h4>
+      <p class="en">${teachHtml(item.statement)}</p>
+      <p class="zh">${teachHtml(item.statement_zh || "")}</p>` : ""}
       <h4>Interview <span class="zh">講解</span></h4>
       <p class="en">${teachHtml(item.interview)}</p>
       <p class="zh">${teachHtml(item.interview_zh)}</p>

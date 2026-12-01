@@ -4,10 +4,12 @@ import { ROWS_UPPER } from "./rows-upper.js";
 import { makeBank } from "./item-factory.js";
 import { SPEC_ITEMS, applyOverlays } from "./spec-bank.js";
 import { ELITE_PROBLEMS } from "./elite.js";
+import { buildHardItems } from "./hard-items.js";
 
 const built = applyOverlays(makeBank(UNITS, [...ROWS, ...ROWS_UPPER]));
+const hard = buildHardItems(UNITS);
 
-export const PRACTICE = [...built, ...SPEC_ITEMS].sort((a, b) => {
+export const PRACTICE = [...built, ...SPEC_ITEMS, ...hard].sort((a, b) => {
   if (a.unitId !== b.unitId) return a.unitId < b.unitId ? -1 : 1;
   return String(a.id).localeCompare(String(b.id));
 });

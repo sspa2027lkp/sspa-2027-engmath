@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { PRACTICE, itemsForUnit } from "../js/bank.js";
+import { extraQuota } from "../js/hard-items.js";
 import { UNITS } from "../js/units.js";
 import { DICTIONARY, TOPIC_FAMILIES, STRAND_META } from "../js/meta.js";
 import { ELITE_PROBLEMS } from "../js/elite.js";
@@ -23,10 +24,10 @@ diagramSelfTest().forEach((e) => errors.push(e));
 
 check("units", UNITS.length === 77, `count ${UNITS.length}`);
 check("families", TOPIC_FAMILIES.length === 22, `families ${TOPIC_FAMILIES.length}`);
-check("practice", PRACTICE.length >= 154 + 12, `practice ${PRACTICE.length}`);
+check("practice", PRACTICE.length >= 1900 && PRACTICE.length <= 2100, `practice ${PRACTICE.length}`);
 for (const unit of UNITS) {
   const n = itemsForUnit(unit.id).length;
-  check(unit.id, n >= 5, `only ${n} items`);
+  check(unit.id, n >= 5 + extraQuota(unit.grade), `only ${n} items`);
   check(unit.id + "-grades", Array.isArray(unit.cpa) || typeof unit.cpa === "string", "cpa");
 }
 for (const entry of DICTIONARY) {
@@ -81,6 +82,10 @@ check("export-blank", worksheetText.split(ANSWER_LINE).length === exportItems.le
 check("export-hidden", !worksheetText.includes(exportItems[0].interview.slice(0, 40)), "worksheet has the interview");
 check("export-notes", notesText.includes(exportUnit.teach.ideaEn.slice(0, 24)), "notes missing");
 check("export-no-key", !worksheetText.includes("Official answer") && !notesText.includes(exportItems[0].interview.slice(0, 24)), "answers in the student file");
+check("export-no-statement", !worksheetText.includes("The answer is") && !worksheetText.includes("答案係"), "answer statement on the worksheet");
+const keyBlocks = unitExportBlocks(exportUnit, exportItems, { bilingual: true, mode: "key" });
+const keyText = keyBlocks.map((block) => block.text || "").join("\n");
+check("export-key-statement", keyText.includes("Answer statement:"), "teacher key has the answer statement");
 const docx = buildDocx(exportBlocks.filter((block) => block.type !== "svg"));
 check("docx", docx[0] === 0x50 && docx[1] === 0x4b, "docx zip");
 const docxText = new TextDecoder().decode(docx);
@@ -90,8 +95,18 @@ check("docx-interview", !docxText.includes(exportItems[0].interview.slice(0, 40)
 const markCases = [
   [{ type: "number", value: 7 }, "7 cm", true],
   [{ type: "number", value: 7 }, "七厘米", true],
+  [{ type: "number", value: 7, unit: "cm" }, "7", false],
+  [{ type: "number", value: 7, unit: "cm" }, "7 cm", true],
+  [{ type: "number", value: 56, unit: "cm2" }, "56", false],
+  [{ type: "number", value: 56, unit: "cm2" }, "56 cm²", true],
+  [{ type: "number", value: 56, unit: "cm2" }, "56cm2", true],
+  [{ type: "number", value: 56, unit: "cm2" }, "56 sq cm", true],
+  [{ type: "number", value: 56, unit: "cm2" }, "56 cm", false],
   [{ type: "money", value: 10 }, "$10.00", true],
-  [{ type: "money", value: 10 }, "10", true],
+  [{ type: "money", value: 10 }, "$10", true],
+  [{ type: "money", value: 10 }, "10 dollars", true],
+  [{ type: "money", value: 10 }, "10蚊", true],
+  [{ type: "money", value: 10 }, "10", false],
   [{ type: "money", value: 3 }, "$4", false],
   [{ type: "fraction", num: 7, den: 20, lowest: true }, "7/20", true],
   [{ type: "fraction", num: 7, den: 20, lowest: true }, "35/100", false],
@@ -165,6 +180,21 @@ for (const item of PRACTICE) {
 
 const p6e1face = faceHtml({ ...e1.parts[2], q: e1.parts[2].q, q_zh: e1.parts[2].q_zh, interview: e1.parts[2].interview, answer: e1.parts[2].answer, answer_zh: e1.parts[2].answer_zh, solution: e1.parts[2].solution, solution_zh: e1.parts[2].solution_zh }, { revealed: false });
 check("elite-hidden", !p6e1face.includes("56 cm") && !p6e1face.includes("112"), "elite answer hidden");
+const word = PRACTICE.find((item) => item.grade >= 4 && item.id.endsWith("-W01") && item.statement && item.expect?.unit);
+const wordHidden = faceHtml(word, { revealed: false });
+const wordShown = faceHtml(word, { revealed: true, attempt: { submitted: true, ok: false, studentAnswer: String(word.expect.value) } });
+check("word-hidden", !wordHidden.includes("<h4>Answer statement") && !wordHidden.includes("<h4>Working"), "working visible before submit");
+check("word-shown", wordShown.includes("<h4>Answer statement") && wordShown.includes("<h4>Working") && wordShown.includes(word.answer), "statement missing after submit");
+check("placeholder", wordHidden.includes('placeholder="Write the answer. Include the unit when the question has one."') && wordShown.includes('placeholder="Write the answer. Include the unit when the question has one."') === false, "placeholder");
+for (const item of PRACTICE) {
+  check(item.id + "-statement", Boolean(item.statement && item.statement_zh), "missing answer statement");
+  if (!mark(item.expect, item.answer).ok) check(item.id + "-official", false, item.answer);
+  const exp = item.expect;
+  if (exp && (exp.unit || exp.units || exp.type === "money")) {
+    const probe = exp.type === "sequence" && exp.numbers ? exp.numbers.join(" ") : exp.value != null ? String(exp.value) : "";
+    if (probe) check(item.id + "-bare", !mark(exp, probe).ok, "bare number marked correct");
+  }
+}
 
 check("strands", Object.values(STRAND_META).every((s) => /^#[0-9a-f]{6}$/i.test(s.token)), "tokens");
 
