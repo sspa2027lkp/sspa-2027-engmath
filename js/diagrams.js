@@ -191,8 +191,10 @@ export function drawRuler(params) {
     ribbons += `<line x1="${fmt(x1)}" y1="${y1}" x2="${fmt(x2)}" y2="${y1}" stroke="${col}" stroke-width="8" stroke-linecap="butt" vector-effect="non-scaling-stroke"/>`;
     ribbons += `<line x1="${fmt(x1)}" y1="${y1 - 10}" x2="${fmt(x1)}" y2="${y}" stroke="${col}" stroke-dasharray="3 3" ${ST}/>`;
     ribbons += `<line x1="${fmt(x2)}" y1="${y1 - 10}" x2="${fmt(x2)}" y2="${y}" stroke="${col}" stroke-dasharray="3 3" ${ST}/>`;
-    const caption = rb.scrap ? `${rb.name} · scrap, not used 碎布，唔用` : rb.name;
-    ribbons += `<text x="${fmt((x1 + x2) / 2)}" y="${y1 - 12}" text-anchor="middle" font-size="15" font-weight="700" fill="${navy}">${esc(caption)}</text>`;
+    const caption = rb.scrap
+      ? `${esc(rb.name)} · scrap, not used <tspan class="zh">碎布，唔用</tspan>`
+      : esc(rb.name);
+    ribbons += `<text x="${fmt((x1 + x2) / 2)}" y="${y1 - 12}" text-anchor="middle" font-size="15" font-weight="700" fill="${navy}">${caption}</text>`;
   });
   let edge = "";
   if (params.edgeCm) {
@@ -202,7 +204,7 @@ export function drawRuler(params) {
     edge = `<line x1="${fmt(x1)}" y1="230" x2="${fmt(x2)}" y2="230" stroke="${navy}" ${ST}/>
       <line x1="${fmt(x1)}" y1="222" x2="${fmt(x1)}" y2="238" stroke="${navy}" ${ST}/>
       <line x1="${fmt(x2)}" y1="222" x2="${fmt(x2)}" y2="238" stroke="${navy}" ${ST}/>
-      <text x="${fmt((x1 + x2) / 2)}" y="254" text-anchor="middle" font-size="15">gift-box edge ${params.edgeCm} cm 禮物盒邊</text>`;
+      <text x="${fmt((x1 + x2) / 2)}" y="254" text-anchor="middle" font-size="15">gift-box edge ${params.edgeCm} cm <tspan class="zh">禮物盒邊</tspan></text>`;
   }
   const width = g.x(g.max) + 48;
   return wrap(width, 280, `<rect x="${fmt(g.x0 - 8)}" y="168" width="${fmt(g.max * g.px + 16)}" height="28" fill="#fff" stroke="${navy}" ${ST}/>${ticks}${ribbons}${edge}`, "Centimetre ruler with objects above it.");
@@ -361,7 +363,7 @@ export function drawBarChart(params) {
   body += `<text x="24" y="24" font-size="16">1 square = ${params.scale} ${esc(params.unit || "")}</text>`;
   if (params.exact) {
     let ty = 24;
-    body += `<text x="430" y="${ty}" font-weight="700">Exact counts 準確數</text>`;
+    body += `<text x="430" y="${ty}" font-weight="700">Exact counts <tspan class="zh">準確數</tspan></text>`;
     params.bars.forEach((b) => {
       ty += 26;
       body += `<text x="430" y="${ty}" font-size="16">${esc(b.name)}: ${b.exact}</text>`;
@@ -393,7 +395,7 @@ export function drawClubDay(params) {
   });
   body += `<line x1="36" y1="${base}" x2="340" y2="${base}" stroke="${navy}" ${ST}/>`;
   let ty = 36;
-  body += `<text x="360" y="${ty}" font-weight="700">Exact counts 準確數</text>`;
+  body += `<text x="360" y="${ty}" font-weight="700">Exact counts <tspan class="zh">準確數</tspan></text>`;
   params.bars.forEach((b) => {
     ty += 28;
     body += `<text x="360" y="${ty}" font-size="16">${esc(b.name)}: ${b.exact}</text>`;

@@ -1,8 +1,10 @@
-# SSPA 2027 EngMath
+# Math Practice
 
-This is the MC Primary Mathematics EngMath practice site.
+This is the Math Practice site.
 
-Lessons and practice for Marshall Cavendish *MC Primary Mathematics* (名創小學數學), Primary 1 to Primary 6, within the 2017 EDB curriculum. The page is a static site: open `index.html` through a web server, or use GitHub Pages.
+Lessons and practice for Primary 1 to Primary 6, within the 2017 Hong Kong primary mathematics curriculum. The page is a static site: open `index.html` through a web server, or use GitHub Pages.
+
+The header language control shows English and Chinese together, or English only. English and Chinese is the default. The choice is saved in this browser.
 
 The published address is [https://sspa2027lkp.github.io/sspa-2027-engmath/](https://sspa2027lkp.github.io/sspa-2027-engmath/).
 

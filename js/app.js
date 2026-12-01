@@ -19,8 +19,10 @@ const state = {
   focusElite: null,
   attempts: loadJson("engmath_attempts", {}),
   mastered: loadJson("engmath_mastered", {}),
+  lang: readLang(),
 };
 
+applyLang(state.lang, false);
 bootKey();
 applyFont(Number(localStorage.getItem("engmath_fontScale") || "1"));
 Object.entries(STRAND_META).forEach(([name, meta]) => {
@@ -30,6 +32,18 @@ readHash();
 window.addEventListener("hashchange", () => { readHash(); draw(); });
 draw();
 
+function readLang() {
+  try {
+    return localStorage.getItem("engmath_language") === "en" ? "en" : "bilingual";
+  } catch {
+    return "bilingual";
+  }
+}
+function applyLang(lang, persist) {
+  state.lang = lang === "en" ? "en" : "bilingual";
+  document.documentElement.dataset.lang = state.lang === "en" ? "en" : "bilingual";
+  if (persist) localStorage.setItem("engmath_language", state.lang);
+}
 function loadJson(key, fallback) {
   try { return JSON.parse(localStorage.getItem(key)) || fallback; }
   catch { return fallback; }
@@ -83,19 +97,27 @@ function draw() {
 
 function chrome() {
   const tabs = [
-    ["dissector", "Topic map 課題地圖"],
-    ["units", "Teaching & practice 教學同練習"],
-    ["elite", "High-challenge 高階圖解"],
-    ["dictionary", "Dictionary 詞彙"],
+    ["dissector", "Topic map", "課題地圖"],
+    ["units", "Teaching & practice", "教學同練習"],
+    ["elite", "High-challenge", "高階圖解"],
+    ["dictionary", "Dictionary", "詞彙"],
   ];
   return `<header class="top">
-    <p class="eyebrow">名創小學數學 · MC Primary Mathematics · P.1–P.6</p>
-    <h1>EngMath</h1>
+    <p class="eyebrow">P.1–P.6</p>
+    <h1>Math Practice</h1>
+    <div class="lang no-print">
+      <label>Language
+        <select data-language aria-label="Language">
+          <option value="en" ${state.lang === "en" ? "selected" : ""}>English only</option>
+          <option value="bilingual" ${state.lang === "bilingual" ? "selected" : ""}>English and Chinese (bilingual)</option>
+        </select>
+      </label>
+    </div>
     <p class="lede">A teaching and practice book for the 2017 Hong Kong primary mathematics curriculum. Work the question first. The official answer and the Cantonese–English interview appear together after you submit.</p>
   </header>
   <div class="shell">
     <nav class="tabs" aria-label="Sections">
-      ${tabs.map(([id, label]) => `<button type="button" data-tab="${id}" aria-selected="${state.tab === id}">${label}</button>`).join("")}
+      ${tabs.map(([id, label, zh]) => `<button type="button" data-tab="${id}" aria-selected="${state.tab === id}">${label}<span class="zh"> ${zh}</span></button>`).join("")}
     </nav>
     <div class="filters no-print">
       <label>Grade <select data-grade>${["ALL", 1, 2, 3, 4, 5, 6].map((g) => `<option ${String(state.grade) === String(g) ? "selected" : ""}>${g}</option>`).join("")}</select></label>
@@ -150,10 +172,10 @@ function matrixHtml() {
   const rows = TOPIC_FAMILIES.filter((family) => state.strand === "ALL" || family.strand === state.strand).map((family) => {
     const cells = grades.map((grade) => matrixCell(family, grade)).join("");
     const open = state.openFamilies[family.id] ? `<tr><td colspan="7"><p>${escapeHtml(family.logic)}</p></td></tr>` : "";
-    return `<tr><th><button type="button" class="ghost" data-family="${family.id}">${escapeHtml(family.en)}<br><span class="zh">${escapeHtml(family.zh)}</span></button></th>${cells}</tr>${open}`;
+    return `<tr><th><button type="button" class="ghost" data-family="${family.id}">${escapeHtml(family.en)}<span class="zh"><br>${escapeHtml(family.zh)}</span></button></th>${cells}</tr>${open}`;
   }).join("");
   return `<div class="matrix"><table>
-    <thead><tr><th>Family 家族</th>${grades.map((g) => `<th>P.${g}</th>`).join("")}</tr></thead>
+    <thead><tr><th>Family<span class="zh"> 家族</span></th>${grades.map((g) => `<th>P.${g}</th>`).join("")}</tr></thead>
     <tbody>${rows}</tbody>
   </table></div>
   <p class="meta">An empty cell says “Not in this grade (EDB / MC)”. That is the syllabus, not a broken link. The eight-point compass is EDB 4S3. This map places it at P5-08.</p>`;
@@ -179,8 +201,8 @@ function unitListHtml() {
   const cards = UNITS.filter(unitVisible).map((unit) => {
     const color = STRAND_META[unit.strand].token;
     return `<article class="unit" style="border-left-color:${color}">
-      <p class="kicker">${unit.id} · ${escapeHtml(unit.strand)} ${escapeHtml(STRAND_META[unit.strand].zh)} · ${escapeHtml(edbText(unit))}</p>
-      <h2>${escapeHtml(unit.en)} · ${escapeHtml(unit.zh)}</h2>
+      <p class="kicker">${unit.id} · ${escapeHtml(unit.strand)}<span class="zh"> ${escapeHtml(STRAND_META[unit.strand].zh)}</span> · ${escapeHtml(edbText(unit))}</p>
+      <h2>${escapeHtml(unit.en)}<span class="zh"> · ${escapeHtml(unit.zh)}</span></h2>
       <p><a href="#unit/${unit.id}">Open the lesson and the practice</a></p>
     </article>`;
   }).join("");
@@ -197,10 +219,10 @@ function unitHtml(id) {
   const mastered = state.mastered[id];
   return `<article class="unit" style="border-left-color:${color}">
     <p><a href="#units">All units</a></p>
-    <p class="kicker">${unit.id} · ${escapeHtml(unit.strand)} / ${escapeHtml(STRAND_META[unit.strand].zh)} · EDB ${escapeHtml(edbText(unit))}</p>
+    <p class="kicker">${unit.id} · ${escapeHtml(unit.strand)}<span class="zh"> / ${escapeHtml(STRAND_META[unit.strand].zh)}</span> · EDB ${escapeHtml(edbText(unit))}</p>
     <h2>${escapeHtml(unit.en)}</h2>
     <p class="zh">${escapeHtml(unit.zh)}</p>
-    <div class="chips">${(unit.terms || []).map((term) => `<span class="chip">${escapeHtml(term)}</span>`).join("")}</div>
+    <div class="chips">${(unit.terms || []).map((term) => `<span class="chip">${termChip(term)}</span>`).join("")}</div>
     ${lessonHtml(unit)}
     ${state.role === "teacher" ? teacherUnitHtml(unit) : ""}
     <p class="meta">${items.length} practice items in this unit, after the lesson.</p>
@@ -212,13 +234,13 @@ function unitHtml(id) {
 function lessonHtml(unit) {
   const t = unit.teach;
   return `<section class="lesson">
-    <h3>Lesson 講解</h3>
+    <h3>Lesson<span class="zh"> 講解</span></h3>
     <p>${escapeHtml(t.ideaEn)}</p>
     <p class="zh">${escapeHtml(t.ideaZh)}</p>
-    <ol>${t.stepsEn.map((step, i) => `<li><span>${escapeHtml(step)}</span><br><span class="zh">${escapeHtml(t.stepsZh[i] || "")}</span></li>`).join("")}</ol>
-    <p><strong>Worked example 例子.</strong> ${escapeHtml(t.exampleEn)}</p>
+    <ol>${t.stepsEn.map((step, i) => `<li><span>${escapeHtml(step)}</span><span class="zh"><br>${escapeHtml(t.stepsZh[i] || "")}</span></li>`).join("")}</ol>
+    <p><strong>Worked example<span class="zh"> 例子</span>.</strong> ${escapeHtml(t.exampleEn)}</p>
     <p class="zh">${escapeHtml(t.exampleZh)}</p>
-    <p><strong>Boundary 界線.</strong> ${escapeHtml(t.limitEn)}</p>
+    <p><strong>Boundary<span class="zh"> 界線</span>.</strong> ${escapeHtml(t.limitEn)}</p>
     <p class="zh">${escapeHtml(t.limitZh)}</p>
   </section>`;
 }
@@ -384,6 +406,10 @@ function onChange(event) {
     draw();
     return;
   }
+  if (event.target.matches("[data-language]")) {
+    applyLang(event.target.value, true);
+    return;
+  }
   const photo = event.target.closest("[data-photo]");
   if (photo && event.target.files && event.target.files[0]) {
     readPhoto(event.target.files[0], photo.dataset.photo);
@@ -487,6 +513,14 @@ function blobUrl(file) {
   });
 }
 
+function termChip(term) {
+  const parts = String(term).split(/(\([^)]*[\u4e00-\u9fff][^)]*\)|[\u4e00-\u9fff]+)/);
+  return parts.map((part) => {
+    if (!part) return "";
+    if (/[\u4e00-\u9fff]/.test(part)) return `<span class="zh">${escapeHtml(part)}</span>`;
+    return escapeHtml(part);
+  }).join("");
+}
 function escapeHtml(value) {
   return String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
