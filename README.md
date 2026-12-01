@@ -10,9 +10,10 @@ The published address is [https://sspa2027lkp.github.io/sspa-2027-engmath/](http
 
 ## How a student uses it
 
-1. Read the lesson for a unit.
+1. Read the lesson for a unit. Underlined words are vocabulary. The colour shows the strand, and the same kind of term keeps the same colour in every unit.
 2. Write an answer and submit it. The official answer and the English–Cantonese interview appear together after that submit.
 3. There is no “show answer” control on the question.
+4. On a unit, Export notes and worksheet downloads a Word file: colour-coded lesson notes, then a black-and-white worksheet with no answers. Every answer line is the same length.
 
 Photo checking of handwritten work uses a teacher-supplied Gemini key. Typed practice does not need a key. A teacher can pass the key as `index.html?key=…` (it is removed from the address bar immediately), set `window.CONFIG.geminiKey` before the app loads, or save it in teacher tools on that browser. Do not put a key in this repository and do not give the key to students.
 

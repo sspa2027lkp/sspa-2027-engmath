@@ -2,6 +2,7 @@
 
 import { DIAGRAM_HELPERS } from "./diagrams.js";
 import { esc } from "./diagrams.js";
+import { teachHtml } from "./terms.js";
 
 export function diagramHtml(item) {
   if (!item.diagramId) return "";
@@ -41,13 +42,13 @@ export function faceHtml(item, opts) {
     html += mark;
     html += `<div class="official">
       <h4>Official answer <span class="zh">官方答案</span></h4>
-      <p class="en">${esc(item.answer)}</p>
-      <p class="zh">${esc(item.answer_zh)}</p>
+      <p class="en">${teachHtml(item.answer)}</p>
+      <p class="zh">${teachHtml(item.answer_zh)}</p>
       <h4>Interview <span class="zh">講解</span></h4>
-      <p class="en">${esc(item.interview)}</p>
-      <p class="zh">${esc(item.interview_zh)}</p>
+      <p class="en">${teachHtml(item.interview)}</p>
+      <p class="zh">${teachHtml(item.interview_zh)}</p>
       <h4>Working <span class="zh">算式</span></h4>
-      <ol>${(item.solution || []).map((step, i) => `<li><span class="en">${esc(step)}</span><span class="zh">${esc((item.solution_zh || [])[i] || "")}</span></li>`).join("")}</ol>
+      <ol>${(item.solution || []).map((step, i) => `<li><span class="en">${teachHtml(step)}</span><span class="zh">${teachHtml((item.solution_zh || [])[i] || "")}</span></li>`).join("")}</ol>
     </div>`;
   }
   html += `</article>`;

@@ -8,6 +8,9 @@ import { ELITE_PROBLEMS } from "../js/elite.js";
 import { diagramSelfTest, DIAGRAM_HELPERS, clockAngles, angDist, quarterGeometry, travelLayout, lShapeGeometry } from "../js/diagrams.js";
 import { mark } from "../js/mark.js";
 import { faceHtml } from "../js/render.js";
+import { teachHtml, termStrand } from "../js/terms.js";
+import { ANSWER_LINE, unitExportBlocks } from "../js/export-unit.js";
+import { buildDocx } from "../js/docx.js";
 import {
   circumference, circleArea, triangleArea, packCubes, lShapePerimeter, lShapeArea,
   roundOff, percentOf, increasedBy, decreasedBy, evalMath,
@@ -53,8 +56,36 @@ check("storage", !/localStorage\.(get|set|remove)Item\(\s*["'](?!engmath_)/.test
 const hidden = faceHtml(PRACTICE[0], { revealed: false });
 check("hidden", !hidden.includes(PRACTICE[0].interview.slice(0, 40)), "answer visible before submit");
 check("no-peek", !/show answer|peek|toggle mark/i.test(hidden), "peek control");
+check("stem-plain", !hidden.includes('class="term"'), "colour in the question");
 const shown = faceHtml(PRACTICE[0], { revealed: true, attempt: { submitted: true, ok: true, studentAnswer: "1" } });
-check("shown", shown.includes(PRACTICE[0].interview.slice(0, 40)), "answer missing after submit");
+const shownText = shown.replace(/<[^>]+>/g, "");
+check("shown", shownText.includes(PRACTICE[0].interview.slice(0, 40)), "answer missing after submit");
+const beforeOfficial = shown.slice(0, shown.indexOf('<div class="official">'));
+check("stem-still-plain", !beforeOfficial.includes('class="term"'), "colour leaked into the question");
+check("interview-colour", shown.includes('class="term'), "teaching terms not coloured");
+check("term-perimeter", termStrand("周界") === "Measures" && termStrand("perimeter") === "Measures", "perimeter colour");
+check("term-area", termStrand("面積") === "Measures" && termStrand("area") === "Measures", "area colour");
+check("term-add", termStrand("add") === "Number", "operation colour");
+check("term-rect", termStrand("rectangle") === "Shape & Space", "shape colour");
+const same = teachHtml("The 周界 and the area.");
+check("term-same", same.includes("term-measures") && same.split("term-measures").length === 3, "周界 and area share a colour");
+check("blurb", !blob.includes("A teaching and practice book for the 2017 Hong Kong primary mathematics curriculum. Work the question first."), "intro blurb");
+
+const exportUnit = UNITS.find((unit) => unit.id === "P1-01");
+const exportItems = itemsForUnit("P1-01");
+const exportBlocks = unitExportBlocks(exportUnit, exportItems, { bilingual: true, mode: "student" });
+const cut = exportBlocks.findIndex((block) => block.marker === "worksheet");
+const worksheetText = exportBlocks.slice(cut + 1).map((block) => block.text || "").join("\n");
+const notesText = exportBlocks.slice(0, cut).map((block) => block.text || "").join("\n");
+check("export-blank", worksheetText.split(ANSWER_LINE).length === exportItems.length + 1, "equal blanks");
+check("export-hidden", !worksheetText.includes(exportItems[0].interview.slice(0, 40)), "worksheet has the interview");
+check("export-notes", notesText.includes(exportUnit.teach.ideaEn.slice(0, 24)), "notes missing");
+check("export-no-key", !worksheetText.includes("Official answer") && !notesText.includes(exportItems[0].interview.slice(0, 24)), "answers in the student file");
+const docx = buildDocx(exportBlocks.filter((block) => block.type !== "svg"));
+check("docx", docx[0] === 0x50 && docx[1] === 0x4b, "docx zip");
+const docxText = new TextDecoder().decode(docx);
+check("docx-question", docxText.includes(exportItems[0].q.slice(0, 24)), "question missing from docx");
+check("docx-interview", !docxText.includes(exportItems[0].interview.slice(0, 40)), "interview stored in the student docx");
 
 const markCases = [
   [{ type: "number", value: 7 }, "7 cm", true],

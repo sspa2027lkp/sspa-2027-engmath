@@ -79,6 +79,19 @@ th { background: #eef2f6; }
 .kicker, .hint, .meta { color: var(--muted); font-family: "Avenir Next", "Segoe UI", sans-serif; font-size: 0.82rem; }
 .zh { font-family: "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
 html[data-lang="en"] .zh { display: none !important; }
+.term {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.14em;
+  padding: 0 0.08em;
+  border-radius: 0.15em;
+}
+.term-number { color: #1d4ed8; background: #e8eefc; text-decoration-color: #1d4ed8; }
+.term-shape { color: #0f766e; background: #e6f4f2; text-decoration-color: #0f766e; }
+.term-measures { color: #9a3412; background: #fdeee6; text-decoration-color: #9a3412; }
+.term-algebra { color: #6d28d9; background: #f3e8ff; text-decoration-color: #6d28d9; }
+.term-data { color: #0f294a; background: #e7eef6; text-decoration-color: #0f294a; }
 .lang select {
   border: 1.5px solid var(--line);
   border-radius: 6px;
