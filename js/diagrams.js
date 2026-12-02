@@ -50,7 +50,7 @@ function defs(id) {
 function wrap(w, h, body, title) {
   const id = nextId();
   const label = title ? `<title>${esc(title)}</title>` : "";
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${fmt(w)} ${fmt(h)}" role="img" font-family="PingFang HK, Noto Sans TC, Microsoft JhengHei, sans-serif" font-size="16" fill="${ink}">${label}${defs(id)}${body.replaceAll("{{H1}}", `url(#${id}a)`).replaceAll("{{H2}}", `url(#${id}b)`).replaceAll("{{H3}}", `url(#${id}c)`).replaceAll("{{H4}}", `url(#${id}d)`).replaceAll("{{H5}}", `url(#${id}e)`)}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${fmt(w)} ${fmt(h)}" role="img" font-family="Trebuchet MS, Segoe UI, system-ui, Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, Heiti TC, sans-serif" font-size="16" fill="${ink}">${label}${defs(id)}${body.replaceAll("{{H1}}", `url(#${id}a)`).replaceAll("{{H2}}", `url(#${id}b)`).replaceAll("{{H3}}", `url(#${id}c)`).replaceAll("{{H4}}", `url(#${id}d)`).replaceAll("{{H5}}", `url(#${id}e)`)}</svg>`;
 }
 
 const ST = `stroke-width="1.75" vector-effect="non-scaling-stroke"`;
