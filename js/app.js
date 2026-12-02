@@ -105,33 +105,40 @@ function chrome() {
     ["elite", "High-challenge", "高階圖解"],
     ["dictionary", "Dictionary", "詞彙"],
   ];
-  return `<header class="top">
-    <p class="eyebrow">P.1–P.6</p>
-    <h1>Math Practice</h1>
-    <div class="lang no-print">
-      <label>Language
-        <select data-language aria-label="Language">
-          <option value="en" ${state.lang === "en" ? "selected" : ""}>English only</option>
-          <option value="bilingual" ${state.lang === "bilingual" ? "selected" : ""}>English and Chinese (bilingual)</option>
-        </select>
-      </label>
+  return `<a class="skip" href="#panel">Skip to practice</a>
+  <header class="site-header">
+    <div class="wrap">
+      <p class="subtitle">P.1–P.6</p>
+      <h1>Math Practice</h1>
+      <div class="lang no-print">
+        <label>Language
+          <select data-language aria-label="Language">
+            <option value="en" ${state.lang === "en" ? "selected" : ""}>English only</option>
+            <option value="bilingual" ${state.lang === "bilingual" ? "selected" : ""}>English and Chinese (bilingual)</option>
+          </select>
+        </label>
+      </div>
     </div>
   </header>
-  <div class="shell">
-    <nav class="tabs" aria-label="Sections">
-      ${tabs.map(([id, label, zh]) => `<button type="button" data-tab="${id}" aria-selected="${state.tab === id}">${label}<span class="zh"> ${zh}</span></button>`).join("")}
-    </nav>
-    <div class="filters no-print">
-      <label>Grade <select data-grade>${["ALL", 1, 2, 3, 4, 5, 6].map((g) => `<option ${String(state.grade) === String(g) ? "selected" : ""}>${g}</option>`).join("")}</select></label>
-      <label>Strand <select data-strand>${["ALL", ...Object.keys(STRAND_META)].map((s) => `<option ${state.strand === s ? "selected" : ""}>${s}</option>`).join("")}</select></label>
-      <label>Search <input data-search value="${escapeAttr(state.search)}" placeholder="Unit, term, or question"/></label>
-      <button type="button" class="ghost" data-font="-0.08">A−</button>
-      <button type="button" class="ghost" data-font="0.08">A+</button>
+  <main class="wrap" id="main">
+    <div class="focus-bar no-print">
+      <nav class="tabs" aria-label="Sections">
+        ${tabs.map(([id, label, zh]) => `<button type="button" data-tab="${id}" aria-selected="${state.tab === id}">${label}<span class="zh"> ${zh}</span></button>`).join("")}
+      </nav>
+      <div class="filters">
+        <label>Grade <select data-grade>${["ALL", 1, 2, 3, 4, 5, 6].map((g) => `<option ${String(state.grade) === String(g) ? "selected" : ""}>${g}</option>`).join("")}</select></label>
+        <label>Strand <select data-strand>${["ALL", ...Object.keys(STRAND_META)].map((s) => `<option ${state.strand === s ? "selected" : ""}>${s}</option>`).join("")}</select></label>
+        <label>Search <input data-search value="${escapeAttr(state.search)}" placeholder="Unit, term, or question"/></label>
+        <span class="type-size">
+          <button type="button" class="ghost" data-font="-0.08">A−</button>
+          <button type="button" class="ghost" data-font="0.08">A+</button>
+        </span>
+      </div>
     </div>
     ${toolsHtml()}
     <div id="panel"></div>
-    <footer><p>Original practice items. Diagrams are drawn from the item numbers. Nothing here is a past paper, a score list, or a class list.</p></footer>
-  </div>`;
+    <footer class="site-footer"><p>Original practice items. Diagrams are drawn from the item numbers. Nothing here is a past paper, a score list, or a class list.</p></footer>
+  </main>`;
 }
 
 function toolsHtml() {
@@ -176,13 +183,18 @@ function matrixHtml() {
   const grades = [1, 2, 3, 4, 5, 6];
   const rows = TOPIC_FAMILIES.filter((family) => state.strand === "ALL" || family.strand === state.strand).map((family) => {
     const cells = grades.map((grade) => matrixCell(family, grade)).join("");
-    const open = state.openFamilies[family.id] ? `<tr><td colspan="7"><p>${teachHtml(family.logic)}</p></td></tr>` : "";
-    return `<tr><th><button type="button" class="ghost" data-family="${family.id}">${escapeHtml(family.en)}<span class="zh"><br>${escapeHtml(family.zh)}</span></button></th>${cells}</tr>${open}`;
+    const open = state.openFamilies[family.id] ? "open" : "";
+    const logic = state.openFamilies[family.id]
+      ? `<tr class="family-logic"><td colspan="7"><p>${teachHtml(family.logic)}</p></td></tr>`
+      : "";
+    return `<tr><th><details class="reveal" data-family="${family.id}" ${open}>
+      <summary>${escapeHtml(family.en)}<span class="zh"> ${escapeHtml(family.zh)}</span></summary>
+    </details></th>${cells}</tr>${logic}`;
   }).join("");
-  return `<div class="matrix"><table>
+  return `<section class="section matrix-card" style="--edge:#1f6fd6"><div class="matrix"><table>
     <thead><tr><th>Family<span class="zh"> 家族</span></th>${grades.map((g) => `<th>P.${g}</th>`).join("")}</tr></thead>
     <tbody>${rows}</tbody>
-  </table></div>
+  </table></div></section>
   <p class="meta">An empty cell says “Not in this grade (EDB / MC)”. That is the syllabus, not a broken link. The eight-point compass is EDB 4S3. This map places it at P5-08.</p>`;
 }
 
@@ -205,7 +217,7 @@ function matrixCell(family, grade) {
 function unitListHtml() {
   const cards = UNITS.filter(unitVisible).map((unit) => {
     const color = STRAND_META[unit.strand].token;
-    return `<article class="unit" style="border-left-color:${color}">
+    return `<article class="unit section" style="--edge:${color}">
       <p class="kicker">${unit.id} · ${escapeHtml(unit.strand)}<span class="zh"> ${escapeHtml(STRAND_META[unit.strand].zh)}</span> · ${escapeHtml(edbText(unit))}</p>
       <h2>${teachHtml(unit.en)}<span class="zh"> · ${teachHtml(unit.zh)}</span></h2>
       <p><a href="#unit/${unit.id}">Open the lesson and the practice</a></p>
@@ -222,7 +234,7 @@ function unitHtml(id) {
   const q1 = state.attempts[`${id}-Q1`]?.submitted;
   const q2 = state.attempts[`${id}-Q2`]?.submitted;
   const mastered = state.mastered[id];
-  return `<article class="unit" style="border-left-color:${color}">
+  return `<article class="unit section" style="--edge:${color}">
     <p><a href="#units">All units</a></p>
     <p class="kicker">${unit.id} · ${escapeHtml(unit.strand)}<span class="zh"> / ${escapeHtml(STRAND_META[unit.strand].zh)}</span> · EDB ${escapeHtml(edbText(unit))}</p>
     <h2>${teachHtml(unit.en)}</h2>
@@ -239,18 +251,31 @@ function unitHtml(id) {
 
 function lessonHtml(unit) {
   const t = unit.teach;
+  const steps = t.stepsEn.map((step, i) => `<li><div><p>${teachHtml(step)}</p><p class="zh">${teachHtml(t.stepsZh[i] || "")}</p></div></li>`).join("");
   return `<section class="lesson">
     <h3>Lesson<span class="zh"> 講解</span></h3>
     <p class="meta">Underlined words are terms to remember. Each colour is one strand, and the same kind of term keeps the same colour in every unit.</p>
     <p class="meta zh">有底線嘅詞係要記住嘅數學用語。同一種用語喺每個單元都用同一種顏色。</p>
-    <p>${teachHtml(t.ideaEn)}</p>
-    <p class="zh">${teachHtml(t.ideaZh)}</p>
-    <ol>${t.stepsEn.map((step, i) => `<li><span>${teachHtml(step)}</span><span class="zh"><br>${teachHtml(t.stepsZh[i] || "")}</span></li>`).join("")}</ol>
-    <p><strong>Worked example<span class="zh"> 例子</span>.</strong> ${teachHtml(t.exampleEn)}</p>
-    <p class="zh">${teachHtml(t.exampleZh)}</p>
+    <details class="reveal">
+      <summary>Teaching explanation<span class="zh"> 教學講解</span></summary>
+      <p>${teachHtml(t.ideaEn)}</p>
+      <p class="zh">${teachHtml(t.ideaZh)}</p>
+    </details>
+    <h4>Rule<span class="zh"> 法則</span></h4>
+    <div class="formula">
+      <ol class="steps">${steps}</ol>
+    </div>
+    <figure class="example">
+      <figcaption>Worked example<span class="zh"> 例子</span></figcaption>
+      <p>${teachHtml(t.exampleEn)}</p>
+      <p class="zh">${teachHtml(t.exampleZh)}</p>
+    </figure>
     ${diagramHtml(lessonDiagram(unit.id) || {})}
-    <p><strong>Boundary<span class="zh"> 界線</span>.</strong> ${teachHtml(t.limitEn)}</p>
-    <p class="zh">${teachHtml(t.limitZh)}</p>
+    <aside class="note">
+      <h4>Boundary<span class="zh"> 界線</span></h4>
+      <p>${teachHtml(t.limitEn)}</p>
+      <p class="zh">${teachHtml(t.limitZh)}</p>
+    </aside>
   </section>`;
 }
 
@@ -260,7 +285,10 @@ function teacherUnitHtml(unit) {
     <p>${teachHtml(unit.editionNote)}</p>
     <p>Planning book ${escapeHtml(unit.book)}. CPA: ${escapeHtml([].concat(unit.cpa).join(", "))}.</p>
     ${unit.teacherNote ? `<p>${teachHtml(unit.teacherNote)}</p>` : ""}
-    <ul>${(unit.traps || []).map((trap) => `<li>${teachHtml(trap)}</li>`).join("")}</ul>
+    <details class="trap reveal">
+      <summary>Common slips<span class="zh"> 常見錯法</span></summary>
+      <ul>${(unit.traps || []).map((trap) => `<li>${teachHtml(trap)}</li>`).join("")}</ul>
+    </details>
   </section>`;
 }
 
@@ -280,7 +308,8 @@ function eliteHtml() {
 
 function eliteCard(problem) {
   const showHeuristic = state.role === "teacher" || problem.parts.every((part) => revealed(`${problem.id}#${part.id}`));
-  return `<article class="unit" id="${problem.id}">
+  const color = STRAND_META[problem.strand] ? STRAND_META[problem.strand].token : "#1f6fd6";
+  return `<article class="unit section" id="${problem.id}" style="--edge:${color}">
     <p class="kicker">P.${problem.grade} · ${escapeHtml(problem.strand)} · ${escapeHtml((problem.edb_units || []).join(", "))}</p>
     <h2>${escapeHtml(problem.title)}</h2>
     <p class="zh">${escapeHtml(problem.zh)}</p>
@@ -298,7 +327,7 @@ function dictionaryHtml() {
     if (state.strand !== "ALL" && entry.strand !== state.strand) return false;
     if (grade && !entry.grades.includes(grade)) return false;
     return matchSearch(`${entry.en} ${entry.zh} ${entry.def} ${entry.def_zh}`);
-  }).map((entry) => `<article class="dict">
+  }).map((entry) => `<article class="dict section" style="--edge:${STRAND_META[entry.strand].token}">
     <p class="kicker">${escapeHtml(entry.strand)} · P.${entry.grades.join(", P.")}</p>
     <h3>${teachHtml(entry.en)}</h3>
     <p class="zh">${teachHtml(entry.zh)}</p>
@@ -317,6 +346,22 @@ function bind() {
   document.body.onsubmit = onSubmit;
   document.body.onchange = onChange;
   document.body.oninput = onInput;
+  bindDetails();
+}
+
+function bindDetails() {
+  document.querySelectorAll("details[data-family]").forEach((node) => {
+    node.ontoggle = () => {
+      const next = node.open;
+      if (Boolean(state.openFamilies[node.dataset.family]) === next) return;
+      state.openFamilies[node.dataset.family] = next;
+      const host = document.querySelector("#panel");
+      if (host && state.tab === "dissector" && !state.focusUnit) {
+        host.innerHTML = panel();
+        bindDetails();
+      }
+    };
+  });
 }
 
 function onClick(event) {
@@ -371,12 +416,6 @@ function onClick(event) {
     draw();
     return;
   }
-  const family = event.target.closest("[data-family]");
-  if (family) {
-    state.openFamilies[family.dataset.family] = !state.openFamilies[family.dataset.family];
-    draw();
-    return;
-  }
   const open = event.target.closest("[data-open-unit]");
   if (open) {
     location.hash = `unit/${open.dataset.openUnit}`;
@@ -396,6 +435,7 @@ function onInput(event) {
     const host = document.querySelector("#panel");
     const start = event.target.selectionStart;
     if (host) host.innerHTML = panel();
+    bindDetails();
     const box = document.querySelector("[data-search]");
     if (box) {
       box.focus();
