@@ -1,26 +1,17 @@
-# Math Practice
+# Marshall Cavendish & EMI Mathematics (P.1–S.2)
 
-This is the Math Practice site.
+Interactive bilingual (`English + 粵語`) concept lessons, progressive 4-step animated `.gif` breakdowns, Singapore Bar-Model & Algebra Studio, and auto-marked practice covering **Primary 1 to Secondary 2** (`105` consolidated units, `2,378` practice items, `16` multi-part illustrated high-challenge problems), aligned to Marshall Cavendish Primary `1A–6B`, Discovering Mathematics `1A–2B`, and the Hong Kong EDB EMI Primary & Key Stage 3 Mathematics curriculum.
 
-Lessons and practice for Primary 1 to Primary 6, within the 2017 Hong Kong primary mathematics curriculum. The page is a static site: open `index.html` through a web server, or use GitHub Pages.
+Published address: [https://sspa2027lkp.github.io/sspa-2027-engmath/](https://sspa2027lkp.github.io/sspa-2027-engmath/)
 
-The header language control shows English and Chinese together, or English only. English and Chinese is the default. The choice is saved in this browser.
+## Core Capabilities
 
-The published address is [https://sspa2027lkp.github.io/sspa-2027-engmath/](https://sspa2027lkp.github.io/sspa-2027-engmath/).
+1. **5-Layer Visual Lessons (`P.1–S.2`)**: `In Focus` story dilemma, `36` progressive animated `.gif` lessons with interactive `Step 1–4` frame scrubbing, `105` SVG concept diagrams, colour-linked worked examples with vertical stacked fractions, and `Trap Radar` (`Common Slip` vs `Correct Thinking`).
+2. **Interactive Singapore Bar-Model & CPA Playground**: Live manipulative sliders for Part-Whole & Number Bonds, Comparison (`+Diff`), Before-and-After transfers, Ratio units (`a : b`), and Bar-to-Algebra equations (`ax + b = c`).
+3. **2-Stage Non-Spoiler Coaching & Twin Practice**: A student's 1st incorrect submission receives a targeted diagnostic hint while keeping the official solution hidden; after guided review, `Try Twin Question` generates a fresh auto-marked twin problem on the spot.
+4. **Word (`.docx`) Notes & Answer-Free Worksheet Export**: Downloads colour-coded 5-layer notes (including embedded 4-frame visual strips and monochrome diagrams) followed by an answer-free black-and-white student worksheet with equal-length blanks.
 
-## How a student uses it
+## Verification & Deployment
 
-1. Read the lesson for a unit. Underlined words are vocabulary. The colour shows the strand, and the same kind of term keeps the same colour in every unit.
-2. Write an answer and submit it. The official answer and the English–Cantonese interview appear together after that submit.
-3. There is no “show answer” control on the question.
-4. On a unit, Export notes and worksheet downloads a Word file: colour-coded lesson notes, then a black-and-white worksheet with no answers. Every answer line is the same length.
-
-Photo checking of handwritten work uses a teacher-supplied Gemini key. Typed practice does not need a key. A teacher can pass the key as `index.html?key=…` (it is removed from the address bar immediately), set `window.CONFIG.geminiKey` before the app loads, or save it in teacher tools on that browser. Do not put a key in this repository and do not give the key to students.
-
-Teacher tools can reveal the answers on the current screen. That control is off by default.
-
-## Pages
-
-GitHub Actions deploys the site when `main` changes (`.github/workflows/pages.yml`). In the repository settings, set Pages to **GitHub Actions**. The site files stay at the repository root, with `.nojekyll` so Jekyll does not rewrite them.
-
-`node tools/verify.mjs` checks the question bank, the locked worked examples, the diagram geometry, and that an official answer is not placed on the question face before submit.
+- `python3 tools/verify_all_p1_to_s2.py` (or `node tools/verify.mjs`) verifies all `105` units, `2,378` practice items, `16` high-challenge problems, `36` GIFs + `144` frame PNGs, `.docx` export safety, and strict repository isolation.
+- GitHub Actions deploys `.` automatically on push to `main` (`.github/workflows/pages.yml`).

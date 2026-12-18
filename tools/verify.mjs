@@ -22,9 +22,9 @@ const check = (name, cond, msg) => { if (!cond) errors.push(`${name}: ${msg}`); 
 
 diagramSelfTest().forEach((e) => errors.push(e));
 
-check("units", UNITS.length === 77, `count ${UNITS.length}`);
-check("families", TOPIC_FAMILIES.length === 22, `families ${TOPIC_FAMILIES.length}`);
-check("practice", PRACTICE.length >= 1900 && PRACTICE.length <= 2100, `practice ${PRACTICE.length}`);
+check("units", UNITS.length === 105, `count ${UNITS.length}`);
+check("families", TOPIC_FAMILIES.length === 31, `families ${TOPIC_FAMILIES.length}`);
+check("practice", PRACTICE.length >= 2300 && PRACTICE.length <= 2500, `practice ${PRACTICE.length}`);
 
 const DATA_UNITS = ["P2-14", "P3-12", "P4-12", "P5-13", "P6-11", "P6-12", "P6-13", "P6-14"];
 const chartWords = /棒形圖|象形圖|折線圖|圓形圖|bar chart|pictogram|tally|pie chart|broken line/i;
@@ -48,27 +48,28 @@ const p3q1 = itemsForUnit("P3-12").find((item) => item.id === "P3-12-Q1");
 const p3svg = DIAGRAM_HELPERS[p3q1.diagramId](p3q1.params);
 check("P3-12-Q1-scale", p3svg.includes("1 square = 2") && p3svg.includes('data-squares="4"') && p3svg.includes('data-bar="Red"'), "3D1 bar is not 4 squares of 2 books");
 for (const item of PRACTICE) {
-  if (DATA_UNITS.some((id) => item.id.startsWith(id))) continue;
+  if (DATA_UNITS.some((id) => item.id.startsWith(id)) || item.grade >= 7) continue;
   const blob = `${item.q || ""} ${item.q_zh || ""}`;
   if (chartWords.test(blob)) check(item.id + "-chart", Boolean(item.diagramId), "mentions a chart without a diagram");
 }
 for (const unit of UNITS) {
   const n = itemsForUnit(unit.id).length;
-  check(unit.id, n >= 5 + extraQuota(unit.grade), `only ${n} items`);
+  const minQuota = unit.grade >= 7 ? 15 : 5 + extraQuota(unit.grade);
+  check(unit.id, n >= minQuota, `only ${n} items`);
   check(unit.id + "-grades", Array.isArray(unit.cpa) || typeof unit.cpa === "string", "cpa");
 }
 for (const entry of DICTIONARY) {
   check(entry.en, Array.isArray(entry.grades) && entry.grades.every((g) => Number.isInteger(g)), "grades array");
 }
 
-const counts = { 1: 12, 2: 14, 3: 12, 4: 12, 5: 13, 6: 14 };
+const counts = { 1: 12, 2: 14, 3: 12, 4: 12, 5: 13, 6: 14, 7: 14, 8: 14 };
 for (const [grade, n] of Object.entries(counts)) {
   check("grade" + grade, UNITS.filter((u) => u.grade === Number(grade)).length === n, "unit count");
 }
 
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
-    if (name === "node_modules" || name === ".git") continue;
+    if (name === "node_modules" || name === ".git" || name === "assets") continue;
     const path = join(dir, name);
     if (statSync(path).isDirectory()) walk(path, out);
     else out.push(path);

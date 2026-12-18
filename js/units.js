@@ -1,14 +1,18 @@
 /** 77 MC units. Book letters are a planning split, not a catalog of a physical set. */
 
 import { STRAND_META } from "./meta.js";
+import { PRIMARY_DEEP_OVERLAYS } from "./primary-deep-overlays.js";
+import { SEC1_UNITS } from "./sec1-units.js";
+import { SEC2_UNITS } from "./sec2-units.js";
 
 const note = "Book letter is a planning split. Confirm it on the school copy before treating it as a catalog fact.";
 
 function u(o) {
-  return { editionNote: note, strandMeta: STRAND_META[o.strand].token, ...o };
+  const overlay = PRIMARY_DEEP_OVERLAYS[o.id] || {};
+  return { editionNote: note, strandMeta: STRAND_META[o.strand].token, ...o, ...overlay };
 }
 
-export const UNITS = [
+export const PRIMARY_UNITS = [
   u({ id: "P1-01", grade: 1, book: "1A", strand: "Number", family: "num_whole", edb_unit: "1N1", en: "Numbers to 20", zh: "20 以內的數", cpa: ["concrete", "pictorial"], terms: ["count (點算)", "greater than (大於)", "less than (小於)"], traps: ["counting a crossed-out object", "mixing up which of two numbers is greater"], teach: { ideaEn: "Read, write, count and compare numbers up to 20.", ideaZh: "讀、寫、點算同比較 20 以內嘅數。", stepsEn: ["Count each object once.", "Skip anything that is crossed out.", "The number that comes later in the count is greater."], stepsZh: ["每件物件數一次。", "劃走咗嘅唔計。", "數數時較後出現嘅數比較大。"], exampleEn: "A full ten-frame and 4 more counters is 14. One extra crossed-out counter is not added.", exampleZh: "十格滿咗再加 4 粒就係 14。另外劃走嘅 1 粒唔加。", limitEn: "Stay within 20. Column addition and subtraction are the next units.", limitZh: "數目要喺 20 以內。直式加減喺後面嘅單元。" } }),
   u({ id: "P1-02", grade: 1, book: "1A", strand: "Number", family: "num_addsub", edb_unit: "1N2", en: "Basic addition and subtraction", zh: "基本加法與減法", cpa: ["concrete", "abstract"], terms: ["add (加)", "subtract (減)", "altogether (一共)"], traps: ["adding when the story asks how many are left"], teach: { ideaEn: "Add and subtract within 20 using basic facts.", ideaZh: "用基本口訣做 20 以內嘅加減。", stepsEn: ["Altogether means add.", "Left, or used, means subtract.", "Keep the result inside 20."], stepsZh: ["一共就係加。", "剩下或者用咗就係減。", "結果要喺 20 以內。"], exampleEn: "9 + 6 = 15. 13 − 5 = 8. These are facts, not two-digit column work.", exampleZh: "9 加 6 等於 15。13 減 5 等於 8。呢啲係口訣，唔係兩位數直式。", limitEn: "Do not go beyond 20.", limitZh: "唔好超過 20。" } }),
   u({ id: "P1-03", grade: 1, book: "1A", strand: "Number", family: "num_whole", edb_unit: "1N3", en: "Numbers to 100", zh: "100 以內的數", cpa: ["pictorial", "abstract"], terms: ["tens (十)", "ones (個)"], traps: ["reading 68 as 86", "dropping a zero in the ones place"], teach: { ideaEn: "A two-digit number is tens and ones. A zero still holds a place.", ideaZh: "兩位數係幾個十加幾個一。零都要佔住個位。", stepsEn: ["Read the tens digit first.", "Then read the ones digit.", "Compare from the tens place."], stepsZh: ["先讀十位。", "再讀個位。", "比較由十位開始。"], exampleEn: "4 tens and 6 ones is 46. 7 tens and 0 ones is 70, not 7.", exampleZh: "4 個十加 6 個一係 46。7 個十加 0 個一係 70，唔係 7。", limitEn: "This unit is place value. Heavy column arithmetic waits for the next addition unit.", limitZh: "呢個單元係位值。大量直式運算留喺下一個加法單元。" } }),
@@ -92,6 +96,8 @@ export const UNITS = [
   u({ id: "P6-13", grade: 6, book: "6D", strand: "Data Handling", family: "dat_all", edb_unit: "6D3", en: "Pie charts", zh: "圓形圖", cpa: ["pictorial"], terms: ["pie chart (圓形圖)", "sector (扇形)"], traps: ["measuring an angle that is already marked"], teach: { ideaEn: "Read a pie chart with a simple calculation. A marked centre angle is a multiple of 30° or 45°. You do not measure it.", ideaZh: "用簡單計算讀圓形圖。標出嚟嘅圓心角係 30° 或者 45° 嘅倍數。你唔使自己量。", stepsEn: ["The whole circle is 360°.", "The sector is angle ÷ 360 of the total.", "Use the printed angle."], stepsZh: ["成個圓係 360°。", "扇形係角度除以 360 再乘總數。", "用圖上印咗嘅角度。"], exampleEn: "A 90° sector of 80 pupils is 20 pupils.", exampleZh: "80 個學生入面，90° 嘅扇形係 20 個學生。", limitEn: "Do not ask students to measure the centre angle themselves.", limitZh: "唔好叫學生自己量圓心角。" } }),
   u({ id: "P6-14", grade: 6, book: "6D", strand: "Data Handling", family: "dat_all", edb_unit: "6D4", en: "Uses and abuses of statistics", zh: "統計的應用及誤用", cpa: ["pictorial"], terms: ["misleading scale (誤導刻度)"], traps: ["trusting the picture when the scale does not start at 0"], teach: { ideaEn: "Choose a pictogram, bar chart, broken line graph or pie chart to match the question, and notice a misleading scale.", ideaZh: "按問題揀象形圖、棒形圖、折線圖或者圓形圖，並且認出誤導嘅刻度。", stepsEn: ["Change over time suits a broken line graph.", "Parts of one whole can suit a pie chart.", "A bar chart that does not start at 0 can exaggerate a small difference."], stepsZh: ["隨時間變化適合折線圖。", "一個整體嘅各部分可以適合圓形圖。", "棒形圖唔由 0 開始，可以誇大一個細差距。"], exampleEn: "Counts of 90 and 100 did not double, even if a broken scale makes the bars look very different.", exampleZh: "人數由 90 到 100 並冇多一倍，就算斷開嘅刻度令兩條柱睇落差好遠。", limitEn: "The unit title is 統計的應用及誤用.", limitZh: "單元名稱係統計的應用及誤用。" } }),
 ];
+
+export const UNITS = [...PRIMARY_UNITS, ...SEC1_UNITS, ...SEC2_UNITS];
 
 export function unitsById() {
   return Object.fromEntries(UNITS.map((unit) => [unit.id, unit]));

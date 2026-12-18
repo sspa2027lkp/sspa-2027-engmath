@@ -3,7 +3,16 @@
 import { teachSegments } from "./terms.js";
 import { STRAND_META } from "./meta.js";
 
-const encoder = new TextEncoder();
+const encoder = typeof TextEncoder !== "undefined"
+  ? new TextEncoder()
+  : {
+      encode(str) {
+        const utf8 = unescape(encodeURIComponent(String(str ?? "")));
+        const arr = new Uint8Array(utf8.length);
+        for (let i = 0; i < utf8.length; i++) arr[i] = utf8.charCodeAt(i);
+        return arr;
+      },
+    };
 
 function crc32(data) {
   let c = 0xffffffff;

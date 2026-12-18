@@ -5,7 +5,7 @@
  * P2-E2 (a) asks for the grid position the script already states.
  */
 
-export const ELITE_PROBLEMS = [
+export const PRIMARY_ELITE_PROBLEMS = [
   {
     id: "P1-E1",
     grade: 1,
@@ -773,7 +773,12 @@ export const ELITE_PROBLEMS = [
 ];
 
 import { polishStandalone } from "./answer-units.js";
+import { SEC1_ELITE } from "./sec1-bank.js";
+import { SEC2_ELITE } from "./sec2-bank.js";
+import "./diagrams-concept.js";
 
-for (const problem of ELITE_PROBLEMS) {
+for (const problem of PRIMARY_ELITE_PROBLEMS) {
   for (const part of problem.parts) polishStandalone(part);
 }
+
+export const ELITE_PROBLEMS = [...PRIMARY_ELITE_PROBLEMS, ...SEC1_ELITE, ...SEC2_ELITE];

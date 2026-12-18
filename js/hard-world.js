@@ -2665,7 +2665,7 @@ function dataBar1(u, k) {
     const tally = 5;
     return told(
       k,
-      `On a bar chart, 1 square stands for ${scale} books. The bar is ${squares} squares tall. A 正 beside the chart means ${tally}, and it is not the scale. How many books does the bar show?`,
+      `On a bar chart, 1 square stands for ${scale} ${scale === 1 ? "book" : "books"}. The bar is ${squares} squares tall. A 正 beside the chart means ${tally}, and it is not the scale. How many books does the bar show?`,
       `棒形圖入面，1 格代表 ${scale} 本書。條柱有 ${squares} 格。圖旁邊一個正字代表 ${tally}，佢唔係比例。條柱表示幾多本書？`,
       `Multiply the squares by the scale. ${squares} × ${scale} = ${value} books. The 正 is not the scale.`,
       `格數乘比例。${squares} 乘 ${scale} 等於 ${value} 本書。正字唔係比例。`,

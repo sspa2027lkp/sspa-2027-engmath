@@ -39,6 +39,7 @@ export function esc(s) {
 function defs(id) {
   const stroke = `stroke-width="1.6" vector-effect="non-scaling-stroke"`;
   return `<defs>
+    <style>text{paint-order:stroke fill;stroke:#ffffff;stroke-width:4.5px;stroke-linejoin:round}</style>
     <pattern id="${id}a" patternUnits="userSpaceOnUse" width="8" height="8"><path d="M0 8 L8 0" stroke="${blue}" ${stroke}/></pattern>
     <pattern id="${id}b" patternUnits="userSpaceOnUse" width="8" height="8"><path d="M0 0 L8 8" stroke="${red}" ${stroke}/></pattern>
     <pattern id="${id}c" patternUnits="userSpaceOnUse" width="8" height="8"><path d="M0 4 H8" stroke="${teal}" ${stroke}/></pattern>
@@ -534,8 +535,8 @@ export function drawTravelGraph(params) {
   const body = `${grid}
     <polyline points="${poly}" fill="none" stroke="${navy}" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
     ${dots}
-    <text x="${(g.left + g.right) / 2}" y="24" text-anchor="middle" font-size="15">time</text>
-    <text x="16" y="20" font-size="15">km</text>`;
+    <text x="${(g.left + g.right) / 2}" y="${g.bottom + 46}" text-anchor="middle" font-size="15" font-weight="700">time</text>
+    <text x="16" y="22" font-size="15" font-weight="700">km</text>`;
   return wrap(620, 340, body, "Distance-time graph. Read the grid intersections.");
 }
 

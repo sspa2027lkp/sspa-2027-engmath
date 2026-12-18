@@ -1,15 +1,23 @@
-import { UNITS } from "./units.js";
+import { PRIMARY_UNITS, UNITS } from "./units.js";
 import { ROWS } from "./rows.js";
 import { ROWS_UPPER } from "./rows-upper.js";
 import { makeBank } from "./item-factory.js";
 import { SPEC_ITEMS, applyOverlays } from "./spec-bank.js";
 import { ELITE_PROBLEMS } from "./elite.js";
 import { buildHardItems } from "./hard-items.js";
+import { SEC1_PRACTICE } from "./sec1-bank.js";
+import { SEC2_PRACTICE } from "./sec2-bank.js";
 
-const built = applyOverlays(makeBank(UNITS, [...ROWS, ...ROWS_UPPER]));
-const hard = buildHardItems(UNITS);
+const built = applyOverlays(makeBank(PRIMARY_UNITS, [...ROWS, ...ROWS_UPPER]));
+const hard = buildHardItems(PRIMARY_UNITS);
 
-export const PRACTICE = [...built, ...SPEC_ITEMS, ...hard].sort((a, b) => {
+export const PRACTICE = [
+  ...built,
+  ...SPEC_ITEMS,
+  ...hard,
+  ...SEC1_PRACTICE,
+  ...SEC2_PRACTICE,
+].sort((a, b) => {
   if (a.unitId !== b.unitId) return a.unitId < b.unitId ? -1 : 1;
   return String(a.id).localeCompare(String(b.id));
 });
