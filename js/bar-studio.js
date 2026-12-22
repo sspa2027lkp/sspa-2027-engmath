@@ -216,30 +216,30 @@ function renderBeforeAfter() {
         <input type="range" min="5" max="60" value="${val}" data-bs-slider="transUnitVal"/>
       </label>
       <button type="button" class="bs-action-btn" data-bs-toggle="transMoved">
-        ${moved ? "↩️ Reset to Before Transfer" : `🔄 Slide 1 Unit ($${val}) from Usagi to Shisa`}
+        ${moved ? "↩️ Reset to Before Transfer" : `🔄 Slide 1 Unit ($${val}) from Person A to Person B`}
       </button>
     </div>
     <div class="bs-svg-wrap">
       <svg viewBox="0 0 680 185" role="img">
-        <text x="82" y="58" text-anchor="end" font-size="19" font-weight="800" fill="#1d4ed8">Usagi</text>
-        <rect x="98" y="30" width="135" height="44" rx="9" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/>
-        <rect x="239" y="30" width="135" height="44" rx="9" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/>
-        <rect x="380" y="30" width="135" height="44" rx="9" fill="${moved ? "#f8fafc" : "#dbeafe"}" stroke="${moved ? "#94a3b8" : "#2563eb"}" stroke-width="3" stroke-dasharray="${moved ? "6 4" : "none"}"/>
-        <text x="165" y="58" text-anchor="middle" font-size="17" font-weight="700" fill="#1d4ed8">$${val}</text>
-        <text x="306" y="58" text-anchor="middle" font-size="17" font-weight="700" fill="#1d4ed8">$${val}</text>
-        <text x="447" y="58" text-anchor="middle" font-size="17" font-weight="700" fill="${moved ? "#94a3b8" : "#1d4ed8"}">${moved ? "moved ↓" : `$${val}`}</text>
+        <text x="90" y="58" text-anchor="end" font-size="18" font-weight="800" fill="#1d4ed8">Person A</text>
+        <rect x="102" y="30" width="135" height="44" rx="9" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/>
+        <rect x="243" y="30" width="135" height="44" rx="9" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/>
+        <rect x="384" y="30" width="135" height="44" rx="9" fill="${moved ? "#f8fafc" : "#dbeafe"}" stroke="${moved ? "#94a3b8" : "#2563eb"}" stroke-width="3" stroke-dasharray="${moved ? "6 4" : "none"}"/>
+        <text x="169" y="58" text-anchor="middle" font-size="17" font-weight="700" fill="#1d4ed8">$${val}</text>
+        <text x="310" y="58" text-anchor="middle" font-size="17" font-weight="700" fill="#1d4ed8">$${val}</text>
+        <text x="451" y="58" text-anchor="middle" font-size="17" font-weight="700" fill="${moved ? "#94a3b8" : "#1d4ed8"}">${moved ? "moved ↓" : `$${val}`}</text>
 
-        <text x="82" y="124" text-anchor="end" font-size="19" font-weight="800" fill="#0f766e">Shisa</text>
-        <rect x="98" y="96" width="135" height="44" rx="9" fill="#ccfbf1" stroke="#0f766e" stroke-width="3"/>
-        <text x="165" y="124" text-anchor="middle" font-size="17" font-weight="700" fill="#0f766e">$${val}</text>
-        ${moved ? `<rect x="239" y="96" width="135" height="44" rx="9" fill="#ffedd5" stroke="#ea580c" stroke-width="3"/>
-        <text x="306" y="124" text-anchor="middle" font-size="17" font-weight="800" fill="#c2410c">+$${val}</text>` : ""}
+        <text x="90" y="124" text-anchor="end" font-size="18" font-weight="800" fill="#0f766e">Person B</text>
+        <rect x="102" y="96" width="135" height="44" rx="9" fill="#ccfbf1" stroke="#0f766e" stroke-width="3"/>
+        <text x="169" y="124" text-anchor="middle" font-size="17" font-weight="700" fill="#0f766e">$${val}</text>
+        ${moved ? `<rect x="243" y="96" width="135" height="44" rx="9" fill="#ffedd5" stroke="#ea580c" stroke-width="3"/>
+        <text x="310" y="124" text-anchor="middle" font-size="17" font-weight="800" fill="#c2410c">+$${val}</text>` : ""}
         <text x="536" y="92" font-size="18" font-weight="800" fill="#15803d">Total stays $${total} (4 units)</text>
       </svg>
     </div>
     <p class="bs-formula">${moved
-      ? `After Transfer: Both have 2 units ($${2 * val})! Moving 1 unit closed a 2-unit gap (Before: Usagi $${beforeA}, Shisa $${beforeB}).`
-      : `Before Transfer: Usagi has 3 units ($${beforeA}) and Shisa has 1 unit ($${beforeB}) — difference is 2 units, so transfer HALF the difference (1 unit = $${val})!`}</p>`;
+      ? `After Transfer: Both have 2 units ($${2 * val})! Moving 1 unit closed a 2-unit gap (Before: A $${beforeA}, B $${beforeB}).`
+      : `Before Transfer: Person A has 3 units ($${beforeA}) and Person B has 1 unit ($${beforeB}) — difference is 2 units, so transfer HALF the difference (1 unit = $${val})!`}</p>`;
 }
 
 function renderRatio() {

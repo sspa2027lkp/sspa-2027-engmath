@@ -1,4 +1,4 @@
-/** Auto-generated 36 Progressive Chiikawa Math Concept GIFs + 4-Frame Steppers (P.1–S.2). */
+/** Auto-generated 36 Progressive HiDPI Math Concept GIFs + 4-Frame Steppers (P.1–S.2). */
 
 export const GIF_CATALOG = {
   "GIF-P1-Make10": {
@@ -374,14 +374,14 @@ export const GIF_CATALOG = {
       {
         "step": 1,
         "img": "assets/gifs/frames/GIF-P5-BeforeAfterBar_f1.png",
-        "en": "Before: Usagi has 3 times Shisa's money (3 units vs 1 unit; total 4 units).",
-        "zh": "轉移前：Usagi 係 Shisa 嘅 3 倍（3 份對 1 份，相差 2 份，合共 4 份）。"
+        "en": "Before: Person A has 3 times Person B's money (3 units vs 1 unit; total 4 units).",
+        "zh": "轉移前：甲係乙嘅 3 倍（3 份對 1 份，相差 2 份，合共 4 份）。"
       },
       {
         "step": 2,
         "img": "assets/gifs/frames/GIF-P5-BeforeAfterBar_f2.png",
-        "en": "When Usagi gives $15 to Shisa, 1 unit slides down (total stays 4 units!).",
-        "zh": "Usagi 俾 $15 Shisa 之後兩人一樣多——只需移 1 份落去（唔係移 2 份！）。"
+        "en": "When Person A gives $15 to Person B, 1 unit slides down (total stays 4 units!).",
+        "zh": "甲轉 $15 畀乙之後兩人一樣多——只需移 1 份落去（唔係移 2 份！）。"
       },
       {
         "step": 3,
@@ -392,8 +392,8 @@ export const GIF_CATALOG = {
       {
         "step": 4,
         "img": "assets/gifs/frames/GIF-P5-BeforeAfterBar_f4.png",
-        "en": "The transferred 1 unit equals $15 → Usagi originally had 3 × $15 = $45!",
-        "zh": "移過去嗰 1 份就等於 $15 → Usagi 原本有 3 × $15 = $45！"
+        "en": "The transferred 1 unit equals $15 → Person A originally had 3 × $15 = $45!",
+        "zh": "移過去嗰 1 份就等於 $15 → 甲原本有 3 × $15 = $45！"
       }
     ]
   },
@@ -668,8 +668,8 @@ export const GIF_CATALOG = {
       {
         "step": 2,
         "img": "assets/gifs/frames/GIF-S1-NegMultiply_f2.png",
-        "en": "(−3) × (+2): First minus turns Usagi to face LEFT (−), walk forward → −6.",
-        "zh": "(−3) × (+2)：第一個負號令 Usagi 轉身面向左邊負方向，向前行 2 步 → 去到 −6。"
+        "en": "(−3) × (+2): First minus flips direction to LEFT (−), advance 2 steps → −6.",
+        "zh": "(−3) × (+2)：第一個負號將方向反轉指向左邊負方向，行 2 步 → 去到 −6。"
       },
       {
         "step": 3,

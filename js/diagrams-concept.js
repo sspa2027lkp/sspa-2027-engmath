@@ -104,9 +104,9 @@ export function registerSecondaryDiagramHelpers() {
     `);
   };
 
-  DIAGRAM_HELPERS.secCafeMenu = () => svgWrap(640, 210, "Shisa Pop-up Shop Price Board", `
+  DIAGRAM_HELPERS.secCafeMenu = () => svgWrap(640, 210, "Bakery Cost & Marked Price Ledger", `
     <rect x="40" y="22" width="560" height="166" rx="14" fill="#fffbeb" stroke="#f59e0b" stroke-width="3"/>
-    <text x="320" y="52" text-anchor="middle" font-size="19" font-weight="900" fill="#92400e">Shisa's Pop-Up Bakery · Cost &amp; Marked Price Ledger</text>
+    <text x="320" y="52" text-anchor="middle" font-size="19" font-weight="900" fill="#92400e">Pop-Up Bakery · Cost &amp; Marked Price Ledger</text>
     <line x1="60" y1="66" x2="580" y2="66" stroke="#fcd34d" stroke-width="2"/>
     <text x="75" y="94" font-size="16.5" font-weight="800" fill="#1e293b">• Signature Matcha Box: Cost = $80  |  Marked up +50%  |  VIP 20% off</text>
     <text x="75" y="126" font-size="16.5" font-weight="800" fill="#1e293b">• Golden Tart Set: Sold at $153 AFTER 15% discount</text>

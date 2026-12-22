@@ -726,7 +726,8 @@ p { margin: 0.55rem 0; }
 }
 .gif-frame-box img {
   width: 100%;
-  max-width: 860px;
+  max-width: 1080px;
+  aspect-ratio: 1920 / 1040;
   height: auto;
   border-radius: 12px;
   display: block;
@@ -1334,4 +1335,55 @@ th .reveal summary {
     box-shadow: none;
     break-inside: avoid;
   }
+}
+
+/* Clean Academic Default (data-cartoon="off") & 1-Click Cartoon Toggle */
+.cartoon-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.85rem;
+  border-radius: 999px;
+  font-size: calc(15px * var(--scale));
+  font-weight: 800;
+  background: #ffffff;
+  color: #1e293b;
+  border: 2px solid #94a3b8;
+  box-shadow: 0 2px 0 rgba(15, 23, 42, 0.08);
+}
+.cartoon-toggle:hover {
+  border-color: #2563eb;
+  background: #f8fafc;
+}
+.cartoon-toggle.is-on {
+  background: #fef9c3;
+  color: #854d0e;
+  border-color: #eab308;
+}
+
+body[data-cartoon="off"] {
+  background-color: #f8fafc;
+  background-image: none;
+}
+body[data-cartoon="off"] .site-header {
+  background: linear-gradient(180deg, #eff6ff 0%, #f8fafc 68%, #ffffff 100%);
+  border-bottom: 2.5px solid #cbd5e1;
+}
+body[data-cartoon="off"] .site-header::before,
+body[data-cartoon="off"] .hero-parade,
+body[data-cartoon="off"] .unit-coach-card,
+body[data-cartoon="off"] .unit-card-mascot,
+body[data-cartoon="off"] .trap-radar-head img,
+body[data-cartoon="off"] .bs-avatar,
+body[data-cartoon="off"] .bar-studio-mascot,
+body[data-cartoon="off"] .retry-avatar,
+body[data-cartoon="off"] .mark-avatar,
+body[data-cartoon="off"] .mastery-pill img,
+body[data-cartoon="off"] .mastery-card-info img,
+body[data-cartoon="off"] img[src*="assets/chiikawa/"],
+body[data-cartoon="off"] .cartoon-only {
+  display: none !important;
+}
+body[data-cartoon="off"] .unit-hero {
+  background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
 }

@@ -34,9 +34,11 @@ const state = {
   attempts: loadJson("engmath_attempts", {}),
   mastered: loadJson("engmath_mastered", {}),
   lang: readLang(),
+  cartoonMode: readCartoonMode(),
 };
 
 applyLang(state.lang, false);
+applyCartoonMode(state.cartoonMode, false);
 bootKey();
 applyFont(Number(localStorage.getItem("engmath_fontScale") || "1"));
 Object.entries(STRAND_META).forEach(([, meta]) => {
@@ -67,6 +69,22 @@ function applyLang(lang, persist) {
   state.lang = lang === "en" ? "en" : "bilingual";
   document.documentElement.dataset.lang = state.lang === "en" ? "en" : "bilingual";
   if (persist) localStorage.setItem("engmath_language", state.lang);
+}
+
+function readCartoonMode() {
+  try {
+    return localStorage.getItem("engmath_cartoon_mode") === "on" ? "on" : "off";
+  } catch {
+    return "off";
+  }
+}
+
+function applyCartoonMode(mode, persist) {
+  state.cartoonMode = mode === "on" ? "on" : "off";
+  if (document.body) {
+    document.body.dataset.cartoon = state.cartoonMode;
+  }
+  if (persist) localStorage.setItem("engmath_cartoon_mode", state.cartoonMode);
 }
 
 function loadJson(key, fallback) {
@@ -193,10 +211,13 @@ function chrome() {
               </select>
             </label>
           </div>
-          <div class="mastery-pill" title="Master units by getting Q1 & Q2 right to collect Golden Usagi stamps!">
-            <img src="${goldIcon}" alt="Golden Usagi"/>
-            <span>Golden Usagi Stamps: <strong>${masteredCount} / ${UNITS.length}</strong></span>
+          <div class="mastery-pill" title="Master units by getting Q1 &amp; Q2 right to collect Mastery Stamps!">
+            <img src="${goldIcon}" alt="Golden Usagi" class="cartoon-only"/>
+            <span>${state.cartoonMode === "on" ? "Golden Usagi Stamps" : "★ Mastery Stamps"}: <strong>${masteredCount} / ${UNITS.length}</strong></span>
           </div>
+          <button type="button" class="cartoon-toggle ${state.cartoonMode === "on" ? "is-on" : "is-off"}" data-toggle-cartoon aria-pressed="${state.cartoonMode === "on"}" title="Toggle study character companions ON or OFF">
+            ${state.cartoonMode === "on" ? "🎨 Cartoon: ON" : "🎨 Cartoon: OFF"}
+          </button>
         </div>
       </div>
       <div class="hero-parade no-print" aria-hidden="true">
@@ -507,16 +528,18 @@ function unitHtml(id) {
 
     <div class="mastery-card no-print">
       <div class="mastery-card-info">
-        <img src="assets/chiikawa/${mastered ? "usagi_gold_happy.png" : "usagi_gold_idle.png"}" alt="Golden Usagi"/>
+        <img src="assets/chiikawa/${mastered ? "usagi_gold_happy.png" : "usagi_gold_idle.png"}" alt="Golden Usagi" class="cartoon-only"/>
         <div>
-          <h4 style="margin:0">${mastered ? "24K Golden Usagi Stamp Unlocked! 已解鎖純金烏薩奇印章！" : "Unit Mastery Stamp · 單元純金印章"}</h4>
+          <h4 style="margin:0">${mastered
+            ? (state.cartoonMode === "on" ? "24K Golden Usagi Stamp Unlocked! 已解鎖純金烏薩奇印章！" : "Unit Mastery Stamp Unlocked! 已解鎖單元精通印章！")
+            : (state.cartoonMode === "on" ? "Unit Mastery Stamp · 單元純金印章" : "Unit Mastery Stamp · 單元精通印章")}</h4>
           <p class="meta" style="margin:0.2rem 0 0">${mastered
             ? `You solved ${okItemsCount} question(s) in ${unit.id} accurately.`
-            : `Get the first 2 guided questions (or any 2 questions in this unit) marked correct to collect this unit's Golden Usagi stamp! (${okItemsCount} correct so far)`}</p>
+            : `Get the first 2 guided questions (or any 2 questions in this unit) marked correct to collect this unit's ${state.cartoonMode === "on" ? "Golden Usagi stamp" : "Mastery Stamp"}! (${okItemsCount} correct so far)`}</p>
         </div>
       </div>
       <button type="button" data-master="${unit.id}" ${canMaster ? "" : "disabled"}>
-        ${mastered ? "✓ Golden Stamp Collected" : "Collect Golden Usagi Stamp"}
+        ${mastered ? "✓ Mastery Stamp Collected" : (state.cartoonMode === "on" ? "Collect Golden Usagi Stamp" : "Collect Unit Mastery Stamp")}
       </button>
     </div>
   </article>`;
@@ -810,6 +833,13 @@ function bindDetails() {
 }
 
 function onClick(event) {
+  // 0. Cartoon companions toggle (Clean Academic OFF by default)
+  if (event.target.closest("[data-toggle-cartoon]")) {
+    applyCartoonMode(state.cartoonMode === "on" ? "off" : "on", true);
+    draw();
+    return;
+  }
+
   // 1. Vocabulary term click -> bilingual popover
   const termNode = event.target.closest(".term[data-term]");
   if (termNode) {
@@ -963,7 +993,7 @@ function onClick(event) {
     return;
   }
   if (event.target.closest("[data-clear-attempts]")) {
-    if (!window.confirm("Clear ALL saved attempts and Golden Usagi stamps on this browser?")) return;
+    if (!window.confirm("Clear ALL saved attempts and mastery stamps on this browser?")) return;
     state.attempts = {};
     state.mastered = {};
     state.activeTwins = {};

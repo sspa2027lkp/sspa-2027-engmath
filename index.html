@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light"/>
   <title>Marshall Cavendish &amp; EMI Mathematics (P.1–S.2)</title>
-  <link rel="stylesheet" href="css/site.css?v=20261218chiikawa"/>
-  <link rel="icon" href="favicon.svg?v=20261218chiikawa"/>
+  <link rel="stylesheet" href="css/site.css?v=20261218hidpi"/>
+  <link rel="icon" href="favicon.svg?v=20261218hidpi"/>
   <script>
     window.CONFIG = window.CONFIG || {};
     try {
@@ -16,8 +16,15 @@
     } catch (e) {}
   </script>
 </head>
-<body>
+<body data-cartoon="off">
+  <script>
+    try {
+      document.body.dataset.cartoon = localStorage.getItem("engmath_cartoon_mode") === "on" ? "on" : "off";
+    } catch (e) {
+      document.body.dataset.cartoon = "off";
+    }
+  </script>
   <div id="app"></div>
-  <script type="module" src="js/app.js?v=20261218chiikawa"></script>
+  <script type="module" src="js/app.js?v=20261218hidpi"></script>
 </body>
 </html>
